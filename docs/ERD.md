@@ -8,15 +8,12 @@ RentTech utilizes **MySQL** as its relational database. This document defines th
 
 ```mermaid
 erDiagram
-    USER ||--o{ USER_ROLE : has
-    ROLE ||--o{ USER_ROLE : grants
-    USER ||--o{ LISTING : owns
+    USER }o--|| ROLE : has
+    USER ||--o{ EQUIPMENT : owns
     USER ||--o{ BOOKING : rents
     USER ||--o{ KYC_DOCUMENT : uploads
     USER ||--o{ NOTIFICATION : receives
-    CATEGORY ||--o{ LISTING : classifies
-    LISTING ||--o{ LISTING_ATTRIBUTE : describes
-    LISTING ||--o{ BOOKING : receives
+    EQUIPMENT ||--o{ BOOKING : receives
     BOOKING ||--o1 PAYMENT : requires
     BOOKING ||--o2 REVIEW : generates
 
@@ -24,10 +21,8 @@ erDiagram
         bigint id PK
         varchar email UK
         varchar password
-        varchar phone UK
-        varchar first_name
-        varchar last_name
-        varchar verification_status
+        varchar full_name
+        bigint role_id FK
         timestamp created_at
         timestamp updated_at
     }
@@ -37,35 +32,22 @@ erDiagram
         varchar name UK
     }
 
-    USER_ROLE {
-        bigint user_id FK
-        bigint role_id FK
-    }
-
-    CATEGORY {
-        bigint id PK
-        varchar name UK
-        varchar description
-    }
-
-    LISTING {
+    EQUIPMENT {
         bigint id PK
         bigint owner_id FK
-        bigint category_id FK
         varchar title
         text description
-        decimal day_rate
+        varchar category
+        varchar brand
+        varchar model
+        varchar equipment_condition
+        decimal daily_rental_price
         decimal security_deposit
-        varchar neighborhood
-        varchar status
+        varchar availability_status
+        varchar city
+        varchar area
         timestamp created_at
-    }
-
-    LISTING_ATTRIBUTE {
-        bigint id PK
-        bigint listing_id FK
-        varchar attribute_key
-        varchar attribute_value
+        timestamp updated_at
     }
 
     BOOKING {
@@ -123,12 +105,11 @@ erDiagram
 ---
 
 ## 2. Relationships & Referential Integrity
-*   `USER_ROLE`: Many-to-many relationship mapping roles to users.
-*   `LISTING`: References `USER` (owner) with `ON DELETE RESTRICT` (cannot delete active user with listings) and `CATEGORY` with `ON DELETE RESTRICT`.
-*   `LISTING_ATTRIBUTE`: References `LISTING` with `ON DELETE CASCADE` (deleting listing automatically purges metadata key-values).
-*   `BOOKING`: References `LISTING` and `USER` (renter). If a user is deleted, active bookings must be resolved (RESTRICT constraints protect transaction logs).
-*   `PAYMENT`: References `BOOKING` with a One-to-One unique constraint to ensure exactly one invoice record exists per checkout.
-*   `REVIEW`: Enforces dual foreign keys pointing to `USER` (`reviewer_id` and `reviewee_id`) to track rating directions.
+*   `ROLE`: Many-to-One relationship mapping users to their specific system role.
+*   `EQUIPMENT`: References `USER` (owner) with `ON DELETE RESTRICT` (cannot delete active user with equipment listings). Deleting equipment deletes its details.
+*   `BOOKING`: References `EQUIPMENT` and `USER` (renter). 
+*   `PAYMENT`: References `BOOKING` with a One-to-One unique constraint.
+*   `REVIEW`: Enforces dual foreign keys pointing to `USER`.
 
 ---
 
@@ -136,8 +117,8 @@ erDiagram
 To optimize search query speed (<200ms) and repository updates, we define the following index keys:
 
 1.  **Foreign Key Indexes**:
-    -   MySQL automatically indexes primary keys and unique keys, but we explicitly verify indexes on all foreign keys (`listings.owner_id`, `bookings.listing_id`, `bookings.renter_id`) to optimize database join speeds.
+    -   MySQL automatically indexes primary keys and unique keys, but we verify indexes on all foreign keys (`equipments.owner_id`, `users.role_id`).
 2.  **Proximity & Category Search Indexes**:
-    -   `idx_listing_category_location`: Composite index on `category_id` and `neighborhood` columns, optimizing proximity-based browsing search.
+    -   `idx_equipment_search`: Composite index on `category`, `city`, and `availability_status` columns, optimizing database search speed.
 3.  **Authentication Index**:
-    -   `idx_user_email`: Index on `users.email` to speed up JWT load-user login requests.
+    -   `idx_user_email`: Index on `users.email` to speed up authentication requests.

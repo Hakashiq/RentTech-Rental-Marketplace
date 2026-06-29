@@ -40,6 +40,18 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(EquipmentNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleEquipmentNotFound(EquipmentNotFoundException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UnauthorizedEquipmentAccessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorizedEquipmentAccess(UnauthorizedEquipmentAccessException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
         ApiResponse<Void> response = ApiResponse.error("Invalid email or password", "Authentication failed");

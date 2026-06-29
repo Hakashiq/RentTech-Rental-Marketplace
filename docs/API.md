@@ -79,51 +79,58 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 ### 2.3 Temporary Verification Endpoint
 *   `GET /admin/test` : Admin-only test endpoint (returns `200 OK` for ADMIN, `403` for USER, `401` for Guest).
 
-### 2.3 Equipment Management (Catalog)
-*   `GET /api/v1/listings` : Search and query active listings.
-*   `GET /api/v1/listings/{id}` : Fetch detailed listing.
-*   `POST /api/v1/listings` : Create a listing (Verified users only).
-*   `PUT /api/v1/listings/{id}` : Edit a listing.
-*   `DELETE /api/v1/listings/{id}` : Remove a listing.
+### 2.4 Equipment Management (Catalog)
+*   `GET /equipment` : Fetch all available equipment listings (Public).
+*   `GET /equipment/{id}` : Fetch specific listing details (Public).
+*   `GET /equipment/my` : Fetch listings owned by authenticated caller (Auth required).
+*   `POST /equipment` : Create a new listing (Auth required).
+*   `PUT /equipment/{id}` : Edit own listing (Owner only).
+*   `DELETE /equipment/{id}` : Delete own listing (Owner only).
+*   `GET /equipment/search` : Search active listings by category, city, or status (Public).
 
-#### [POST] `/api/v1/listings` (Example Payload)
+#### [POST] `/equipment` (Example Payload)
 -   **Request**:
     ```json
     {
-      "title": "Sony A7 IV Camera",
-      "description": "Professional mirrorless camera, comes with 24-70mm lens.",
-      "categoryId": 2,
-      "dayRate": 1500.00,
-      "securityDeposit": 10000.00,
-      "neighborhood": "Peelamedu",
-      "specifications": {
-        "resolution": "33MP",
-        "lensMount": "Sony E-mount"
-      }
+      "title": "Canon EOS R5",
+      "description": "8K mirrorless camera with 24-105mm kit lens.",
+      "category": "Cameras",
+      "brand": "Canon",
+      "model": "EOS R5",
+      "equipmentCondition": "Like New",
+      "dailyRentalPrice": 2500.00,
+      "securityDeposit": 15000.00,
+      "availabilityStatus": "AVAILABLE",
+      "city": "Coimbatore",
+      "area": "Peelamedu"
     }
     ```
 -   **Response (201 Created)**:
     ```json
     {
       "success": true,
+      "message": "Equipment listing created successfully",
       "data": {
-        "id": 102,
-        "title": "Sony A7 IV Camera",
-        "status": "AVAILABLE",
-        "createdAt": "2026-06-28T10:30:00Z"
+        "id": 1,
+        "title": "Canon EOS R5",
+        "category": "Cameras",
+        "dailyRentalPrice": 2500.00,
+        "securityDeposit": 15000.00,
+        "availabilityStatus": "AVAILABLE",
+        "ownerEmail": "user@renttech.com"
       }
     }
     ```
 
-### 2.4 Booking System
-*   `POST /api/v1/bookings` : Request an item booking.
-*   `PATCH /api/v1/bookings/{id}/status` : Accept/Reject/Complete status transitions.
-*   `POST /api/v1/bookings/{id}/handoff` : Upload check-in/out verification checklists.
+### 2.5 Booking System
+*   `POST /bookings` : Request an item booking.
+*   `PATCH /bookings/{id}/status` : Accept/Reject/Complete status transitions.
+*   `POST /bookings/{id}/handoff` : Upload check-in/out verification checklists.
 
-### 2.5 Reviews & Ratings
-*   `POST /api/v1/reviews` : Submit post-rental review.
+### 2.6 Reviews & Ratings
+*   `POST /reviews` : Submit post-rental review.
 
-### 2.6 Admin KYC Document Submissions
-*   `POST /api/v1/kyc/upload` : Upload identity documents and selfies.
-*   `GET /api/v1/admin/kyc/pending` : Fetch pending KYC reviews queue (Admin only).
-*   `POST /api/v1/admin/kyc/{id}/resolve` : Approve/Reject document.
+### 2.7 Admin KYC Document Submissions
+*   `POST /kyc/upload` : Upload identity documents and selfies.
+*   `GET /admin/kyc/pending` : Fetch pending KYC reviews queue (Admin only).
+*   `POST /admin/kyc/{id}/resolve` : Approve/Reject document.

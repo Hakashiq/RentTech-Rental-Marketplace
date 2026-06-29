@@ -18,19 +18,19 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[x]` Unit test security filters and auth controllers
 
 ## 3. User Management
-- `[ ]` Implement Profile Retrieval (`GET /api/v1/users/me`)
+- `[ ]` Implement Profile Retrieval (`GET /api/v1/users/me`) (Basic GET /users/me complete)
 - `[ ]` Implement Profile Updates (`PUT /api/v1/users/me`)
 - `[ ]` Implement Role Gating logic (Verified check)
 
 ## 4. Equipment Management
-- `[ ]` Implement Category database entity and seeding
-- `[ ]` Implement Listing Creation (`POST /api/v1/listings`) with dynamic attribute map
-- `[ ]` Implement Listing Updates and Deletions
+- `[x]` Implement Category mapping and fields
+- `[x]` Implement Listing Creation (`POST /equipment`)
+- `[x]` Implement Listing Updates and Deletions
 - `[ ]` Implement File/Image Upload helper for listing photos
 
 ## 5. Search & Filtering
-- `[ ]` Implement text query and category filtering
-- `[ ]` Implement neighborhood/location sorting within Coimbatore
+- `[x]` Implement text query and category filtering
+- `[x]` Implement neighborhood/location sorting within Coimbatore
 
 ## 6. Booking System
 - `[ ]` Implement booking date validation use case (prevent overlaps)

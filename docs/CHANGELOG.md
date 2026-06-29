@@ -2,6 +2,20 @@
 
 Tracks milestone completion logs and strategic strategy updates.
 
+---
+
+## [1.4.0] — 2026-06-29
+
+### Added
+-   **Equipment Module**: Implemented CRUD operations for high-value technology equipment (laptops, cameras, drones, etc.).
+-   **REST Controllers**: Created endpoints `/equipment`, `/equipment/{id}`, `/equipment/my`, and `/equipment/search`.
+-   **JPA Search Queries**: Added custom JpaRepository filters matching categories, cities (defaulting to Coimbatore), and availability statuses.
+-   **Ownership Security Authorization**: Gated update/delete actions to authenticated listing owners, returning `403 Forbidden` for violations.
+-   **Validation Constraints**: Configured validation rules preventing negative daily prices and empty names.
+-   **PowerShell Integration Verification**: Implemented and executed 11 test cases confirming creation, updates, deletions, listings, searches, validation checks, and role authorization.
+
+---
+
 ## [1.3.0] — 2026-06-29
 
 ### Added

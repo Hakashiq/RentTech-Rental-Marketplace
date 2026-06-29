@@ -7,7 +7,7 @@ This document defines the REST API endpoints, JSON request/response contracts, a
 ## 1. Global API Standards
 
 ### 1.1 Base URL
-All API paths are versioned under: `/api/v1`
+All API paths are mapped at the server root: `http://localhost:8080`
 
 ### 1.2 Response Envelope
 To ensure consistency, all API endpoints wrap responses in a standard JSON structure:
@@ -16,6 +16,7 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
     ```json
     {
       "success": true,
+      "message": "Operation description",
       "data": { ... }
     }
     ```
@@ -23,54 +24,60 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
     ```json
     {
       "success": false,
-      "error": {
-        "code": "BAD_REQUEST",
-        "message": "Detailed error message here",
-        "details": [ "Specific field validation failure" ]
-      }
+      "message": "Error classification message",
+      "errors": [
+        "Detail error reason 1",
+        "Detail error reason 2"
+      ]
     }
     ```
 
 ### 1.3 Standard HTTP Status Codes
 *   `200 OK`: Request succeeded.
 *   `201 Created`: Resource successfully created.
-*   `400 Bad Request`: Input validation failed.
-*   `401 Unauthorized`: Token missing or invalid.
-*   `403 Forbidden`: Authenticated user lacks required role (e.g. not verified).
+*   `400 Bad Request`: Input validation or logical checks failed.
+*   `401 Unauthorized`: Token missing, malformed, expired, or login credentials wrong.
+*   `403 Forbidden`: Authenticated user lacks required role (e.g. USER attempting ADMIN resource).
 *   `404 Not Found`: Resource does not exist.
-*   `500 Server Error`: Internal framework failure.
+*   `500 Server Error`: Internal system error.
 
 ---
 
 ## 2. Core API Endpoints
 
 ### 2.1 Authentication & Registration
-*   `POST /api/v1/auth/register` : Create a new user profile.
-*   `POST /api/v1/auth/login` : Authenticate credentials, return JWT.
+*   `POST /auth/register` : Create a new user account.
+*   `POST /auth/login` : Authenticate credentials, return JWT access token.
+*   `POST /auth/logout` : Clear authentication contexts.
 
-#### [POST] `/api/v1/auth/login` (Example Payload)
+#### [POST] `/auth/login` (Example Payload)
 -   **Request**:
     ```json
     {
-      "email": "user@example.com",
-      "password": "SecurePassword123"
+      "email": "user@renttech.com",
+      "password": "user123"
     }
     ```
 -   **Response (200 OK)**:
     ```json
     {
       "success": true,
+      "message": "Login successful",
       "data": {
-        "token": "eyJhbGciOiJIUzI1NiIsIn...",
-        "email": "user@example.com",
-        "role": "ROLE_UNVERIFIED"
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJ...",
+        "id": 1,
+        "fullName": "Default User",
+        "email": "user@renttech.com",
+        "role": "ROLE_USER"
       }
     }
     ```
 
 ### 2.2 User Profiles
-*   `GET /api/v1/users/me` : Fetch authenticated user details.
-*   `PUT /api/v1/users/me` : Update profile settings.
+*   `GET /users/me` : Fetch authenticated user details.
+
+### 2.3 Temporary Verification Endpoint
+*   `GET /admin/test` : Admin-only test endpoint (returns `200 OK` for ADMIN, `403` for USER, `401` for Guest).
 
 ### 2.3 Equipment Management (Catalog)
 *   `GET /api/v1/listings` : Search and query active listings.

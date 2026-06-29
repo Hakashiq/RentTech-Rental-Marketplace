@@ -2,6 +2,15 @@
 
 Tracks milestone completion logs and strategic strategy updates.
 
+## [1.3.0] — 2026-06-29
+
+### Added
+-   **Security Subsystem**: Integrated Spring Security with JWT stateless session filters.
+-   **REST Controller Layer**: Exposed endpoints `/auth/register`, `/auth/login`, `/auth/logout`, `/users/me` and `/admin/test` conforming to API design patterns.
+-   **Relational Mapping**: Created `User` and `Role` database entities in MySQL with default seeders (ROLE_USER, ROLE_ADMIN, default user, default admin).
+-   **Boilerplate Optimization**: Re-engineered classes without Lombok to avoid compilation dependency issues.
+-   **Verification suite**: Implemented and executed PowerShell integration tests verifying security access, JWT validation, SQL injection blocks, and duplicate email rejections.
+
 ---
 
 ## [1.2.0] — 2026-06-28

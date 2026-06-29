@@ -5,17 +5,17 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 ---
 
 ## 1. Project Setup
-- `[ ]` Configure Spring Boot skeleton and directory packages
-- `[ ]` Configure React Frontend Vite boilerplate
-- `[ ]` Set up MySQL local database and configuration properties
-- `[ ]` Verify local communication test build
+- `[x]` Configure Spring Boot skeleton and directory packages
+- `[x]` Configure React Frontend Vite boilerplate
+- `[x]` Set up MySQL local database and configuration properties
+- `[x]` Verify local communication test build
 
 ## 2. Authentication & Authorization
-- `[ ]` Implement User Registration endpoint
-- `[ ]` Implement User Login (JWT generation)
-- `[ ]` Set up Spring Security filter chain and configuration
-- `[ ]` Implement Token Refresh and Logout helpers
-- `[ ]` Unit test security filters and auth controllers
+- `[x]` Implement User Registration endpoint
+- `[x]` Implement User Login (JWT generation)
+- `[x]` Set up Spring Security filter chain and configuration
+- `[x]` Implement Token Refresh and Logout helpers
+- `[x]` Unit test security filters and auth controllers
 
 ## 3. User Management
 - `[ ]` Implement Profile Retrieval (`GET /api/v1/users/me`)

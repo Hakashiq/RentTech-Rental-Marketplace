@@ -36,6 +36,10 @@ public class EquipmentService {
         User owner = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
 
+        if (!owner.isKycVerified()) {
+            throw new UnauthorizedKYCAccessException("KYC verification approved status is required to create equipment listings");
+        }
+
         Equipment equipment = equipmentMapper.toEntity(request, owner);
         Equipment savedEquipment = equipmentRepository.save(equipment);
         return equipmentMapper.toResponse(savedEquipment);
@@ -48,6 +52,10 @@ public class EquipmentService {
 
         if (!equipment.getOwner().getEmail().equals(email)) {
             throw new UnauthorizedEquipmentAccessException("You do not have permission to modify this equipment listing");
+        }
+
+        if (!equipment.getOwner().isKycVerified()) {
+            throw new UnauthorizedKYCAccessException("KYC verification approved status is required to update equipment listings");
         }
 
         // Apply updates

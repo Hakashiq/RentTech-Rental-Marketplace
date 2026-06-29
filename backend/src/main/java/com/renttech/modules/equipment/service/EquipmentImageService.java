@@ -48,6 +48,10 @@ public class EquipmentImageService {
             throw new UnauthorizedImageAccessException("You do not have permission to upload images for this equipment listing");
         }
 
+        if (!equipment.getOwner().isKycVerified()) {
+            throw new UnauthorizedKYCAccessException("KYC verification approved status is required to upload images for this equipment listing");
+        }
+
         // Validate Format: JPG, JPEG, PNG, WEBP only
         String contentType = file.getContentType();
         if (contentType == null || !(contentType.equalsIgnoreCase("image/jpeg") ||

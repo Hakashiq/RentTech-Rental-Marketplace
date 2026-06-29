@@ -11,7 +11,8 @@ erDiagram
     USER }o--|| ROLE : has
     USER ||--o{ EQUIPMENT : owns
     USER ||--o{ BOOKING : rents
-    USER ||--o{ KYC_DOCUMENT : uploads
+    USER ||--o{ KYC_VERIFICATION : submits
+    USER ||--o{ KYC_VERIFICATION : reviews
     USER ||--o{ NOTIFICATION : receives
     EQUIPMENT ||--o{ BOOKING : receives
     EQUIPMENT ||--o{ EQUIPMENT_IMAGE : has
@@ -24,6 +25,7 @@ erDiagram
         varchar password
         varchar full_name
         bigint role_id FK
+        boolean kyc_verified
         timestamp created_at
         timestamp updated_at
     }
@@ -96,14 +98,19 @@ erDiagram
         timestamp created_at
     }
 
-    KYC_DOCUMENT {
+    KYC_VERIFICATION {
         bigint id PK
         bigint user_id FK
         varchar document_type
-        varchar document_url
-        varchar selfie_url
+        varchar document_number
+        varchar document_front_path
+        varchar document_back_path
+        varchar selfie_path
         varchar status
-        timestamp created_at
+        varchar rejection_reason
+        timestamp submitted_at
+        timestamp reviewed_at
+        bigint reviewed_by_id FK
     }
 
     NOTIFICATION {

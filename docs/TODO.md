@@ -44,12 +44,12 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[ ]` Implement user rating aggregates calculator
 
 ## 8. Admin Dashboard
-- `[ ]` Implement admin roles and access gating
-- `[ ]` Create pending lists and user block/moderate API actions
+- `[x]` Implement admin roles and access gating (Gated /admin/** paths complete)
+- `[x]` Create pending lists and user block/moderate API actions
 
 ## 9. Manual KYC
-- `[ ]` Implement KYC document upload endpoint (`POST /api/v1/kyc/upload`)
-- `[ ]` Implement admin KYC resolve action (Approve/Reject)
+- `[x]` Implement KYC document upload endpoint (`POST /kyc/submit` and `/kyc/resubmit` complete)
+- `[x]` Implement admin KYC resolve action (Approve/Reject)
 
 ## 10. Notifications
 - `[ ]` Implement system event dispatcher (e.g. Booking Status changed event)

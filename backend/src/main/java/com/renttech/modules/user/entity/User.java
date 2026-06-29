@@ -35,9 +35,12 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "kyc_verified", nullable = false)
+    private boolean kycVerified = false;
+
     public User() {}
 
-    public User(Long id, String fullName, String email, String password, Role role, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public User(Long id, String fullName, String email, String password, Role role, LocalDateTime createdAt, LocalDateTime updatedAt, boolean kycVerified) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
@@ -45,6 +48,7 @@ public class User {
         this.role = role;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.kycVerified = kycVerified;
     }
 
     public Long getId() {
@@ -103,6 +107,14 @@ public class User {
         this.updatedAt = updatedAt;
     }
 
+    public boolean isKycVerified() {
+        return kycVerified;
+    }
+
+    public void setKycVerified(boolean kycVerified) {
+        this.kycVerified = kycVerified;
+    }
+
     // Standard Builder Pattern
     public static UserBuilder builder() {
         return new UserBuilder();
@@ -116,6 +128,7 @@ public class User {
         private Role role;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
+        private boolean kycVerified = false;
 
         public UserBuilder id(Long id) {
             this.id = id;
@@ -152,8 +165,13 @@ public class User {
             return this;
         }
 
+        public UserBuilder kycVerified(boolean kycVerified) {
+            this.kycVerified = kycVerified;
+            return this;
+        }
+
         public User build() {
-            return new User(id, fullName, email, password, role, createdAt, updatedAt);
+            return new User(id, fullName, email, password, role, createdAt, updatedAt, kycVerified);
         }
     }
 }

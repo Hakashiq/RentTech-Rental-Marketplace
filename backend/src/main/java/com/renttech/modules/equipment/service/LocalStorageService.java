@@ -21,7 +21,13 @@ public class LocalStorageService implements StorageService {
             throw new IllegalArgumentException("Cannot store empty file");
         }
 
-        Path targetDir = this.rootLocation.resolve(subDirectory);
+        Path targetDir;
+        if (subDirectory.startsWith("secure/")) {
+            targetDir = Paths.get("secure-uploads").resolve(subDirectory.substring(7));
+        } else {
+            targetDir = this.rootLocation.resolve(subDirectory);
+        }
+
         if (!Files.exists(targetDir)) {
             Files.createDirectories(targetDir);
         }

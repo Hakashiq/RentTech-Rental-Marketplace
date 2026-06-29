@@ -4,6 +4,20 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.7.0] — 2026-06-29
+
+### Added
+-   **Manual KYC Workflow**: Implemented identity verification where users submit documents and selfies, and admins review them.
+-   **KYC Status Tracking**: Modeled `KYCVerification` entity and `KYCStatus` enum (PENDING, APPROVED, REJECTED) with auditing fields.
+-   **Security upload partition**: Isolated document uploads in `secure-uploads/kyc/{userId}/` outside public web mappings.
+-   **Gated REST Endpoints**: Exposed user endpoints (`POST /kyc/submit`, `GET /kyc/my`, `PUT /kyc/resubmit`) and admin endpoints (`GET /admin/kyc`, `GET /admin/kyc/{id}`, `PUT /admin/kyc/{id}/approve`, `PUT /admin/kyc/{id}/reject`).
+-   **Secure Streaming Endpoint**: Added `GET /admin/kyc/{id}/files/{fileType}` for admins to safely stream private document file bytes.
+-   **Equipment Listing KYC Gating**: Refactored `EquipmentService` and `EquipmentImageService` to block unapproved users from creating/updating listings or uploading listing photos.
+-   **PowerShell Integration suite**: Created and executed 10 test cases confirming user verification transitions, duplicate blockings, unapproved user gating, admin approvals, admin rejections with reasons, resubmissions, and secure file streaming checks.
+-   **Learning Companion File**: Created simplified concept guide `docs/learning/KYC_Simple_Explanation.md` for student onboarding.
+
+---
+
 ## [1.6.0] — 2026-06-29
 
 ### Added

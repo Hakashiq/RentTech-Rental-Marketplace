@@ -124,6 +124,36 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
+    @ExceptionHandler(KYCNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleKYCNotFound(KYCNotFoundException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(DuplicateKYCRequestException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicateKYCRequest(DuplicateKYCRequestException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(InvalidKYCDocumentException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidKYCDocument(InvalidKYCDocumentException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(KYCAlreadyApprovedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleKYCAlreadyApproved(KYCAlreadyApprovedException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(UnauthorizedKYCAccessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorizedKYCAccess(UnauthorizedKYCAccessException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
         // Log the exception details internally, but do not leak stack traces to the API response

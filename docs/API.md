@@ -191,6 +191,11 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 *   `POST /reviews` : Submit post-rental review.
 
 ### 2.8 Admin KYC Document Submissions
-*   `POST /kyc/upload` : Upload identity documents and selfies.
-*   `GET /admin/kyc/pending` : Fetch pending KYC reviews queue (Admin only).
-*   `POST /admin/kyc/{id}/resolve` : Approve/Reject document.
+*   `POST /kyc/submit` : Upload identity documents and selfies (Auth required, returns PENDING status).
+*   `GET /kyc/my` : Retrieve caller's latest KYC details (Auth required).
+*   `PUT /kyc/resubmit` : Resubmit files after rejection (Auth required).
+*   `GET /admin/kyc` : Fetch KYC requests queue (Admin only, optional `status` filter).
+*   `GET /admin/kyc/{id}` : Retrieve detailed request structure (Admin only).
+*   `PUT /admin/kyc/{id}/approve` : Approve request (Admin only, user is marked verified).
+*   `PUT /admin/kyc/{id}/reject` : Reject request (Admin only, expects `rejectionReason` in body).
+*   `GET /admin/kyc/{id}/files/{fileType}` : Securely retrieve uploaded files (Admin only, fileType is `front`, `back`, or `selfie`).

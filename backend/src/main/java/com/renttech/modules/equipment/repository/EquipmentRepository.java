@@ -2,29 +2,37 @@ package com.renttech.modules.equipment.repository;
 
 import com.renttech.modules.equipment.entity.AvailabilityStatus;
 import com.renttech.modules.equipment.entity.Equipment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
 
-    @Query("SELECT e FROM Equipment e WHERE e.owner.email = :email")
+    @Query("SELECT e FROM Equipment e WHERE e.owner.email = :email AND e.deleted = false")
     List<Equipment> findByOwnerEmail(@Param("email") String email);
 
-    @Query("SELECT e FROM Equipment e WHERE e.availabilityStatus = 'AVAILABLE'")
-    List<Equipment> findAllAvailable();
+    @Query("SELECT e FROM Equipment e WHERE e.availabilityStatus = 'AVAILABLE' AND e.deleted = false")
+    Page<Equipment> findAllAvailable(Pageable pageable);
 
     @Query("SELECT e FROM Equipment e WHERE " +
            "(:category IS NULL OR LOWER(e.category) = LOWER(:category)) AND " +
            "(:city IS NULL OR LOWER(e.city) = LOWER(:city)) AND " +
-           "(:status IS NULL OR e.availabilityStatus = :status)")
-    List<Equipment> searchEquipment(
+           "(:status IS NULL OR e.availabilityStatus = :status) AND " +
+           "e.deleted = false")
+    Page<Equipment> searchEquipment(
             @Param("category") String category,
             @Param("city") String city,
-            @Param("status") AvailabilityStatus status
+            @Param("status") AvailabilityStatus status,
+            Pageable pageable
     );
+
+    @Query("SELECT e FROM Equipment e WHERE e.id = :id AND e.deleted = false")
+    Optional<Equipment> findActiveById(@Param("id") Long id);
 }

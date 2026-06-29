@@ -1,8 +1,6 @@
 package com.renttech.modules.equipment.service;
 
-import com.renttech.exception.EquipmentNotFoundException;
-import com.renttech.exception.ResourceNotFoundException;
-import com.renttech.exception.UnauthorizedEquipmentAccessException;
+import com.renttech.exception.*;
 import com.renttech.modules.equipment.dto.EquipmentRequest;
 import com.renttech.modules.equipment.dto.EquipmentResponse;
 import com.renttech.modules.equipment.entity.AvailabilityStatus;
@@ -11,6 +9,8 @@ import com.renttech.modules.equipment.mapper.EquipmentMapper;
 import com.renttech.modules.equipment.repository.EquipmentRepository;
 import com.renttech.modules.user.entity.User;
 import com.renttech.modules.user.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +43,7 @@ public class EquipmentService {
 
     @Transactional
     public EquipmentResponse updateEquipment(Long id, EquipmentRequest request, String email) {
-        Equipment equipment = equipmentRepository.findById(id)
+        Equipment equipment = equipmentRepository.findActiveById(id)
                 .orElseThrow(() -> new EquipmentNotFoundException("Equipment listing not found with ID: " + id));
 
         if (!equipment.getOwner().getEmail().equals(email)) {
@@ -76,28 +76,30 @@ public class EquipmentService {
 
     @Transactional
     public void deleteEquipment(Long id, String email) {
-        Equipment equipment = equipmentRepository.findById(id)
+        Equipment equipment = equipmentRepository.findActiveById(id)
                 .orElseThrow(() -> new EquipmentNotFoundException("Equipment listing not found with ID: " + id));
 
         if (!equipment.getOwner().getEmail().equals(email)) {
             throw new UnauthorizedEquipmentAccessException("You do not have permission to delete this equipment listing");
         }
 
-        equipmentRepository.delete(equipment);
+        // Rule: Soft Delete listing. Mark as INACTIVE & deleted = true
+        equipment.setDeleted(true);
+        equipment.setAvailabilityStatus(AvailabilityStatus.INACTIVE);
+        equipmentRepository.save(equipment);
     }
 
     @Transactional(readOnly = true)
     public EquipmentResponse getEquipmentById(Long id) {
-        Equipment equipment = equipmentRepository.findById(id)
+        Equipment equipment = equipmentRepository.findActiveById(id)
                 .orElseThrow(() -> new EquipmentNotFoundException("Equipment listing not found with ID: " + id));
         return equipmentMapper.toResponse(equipment);
     }
 
     @Transactional(readOnly = true)
-    public List<EquipmentResponse> getAllEquipment() {
-        return equipmentRepository.findAllAvailable().stream()
-                .map(equipmentMapper::toResponse)
-                .collect(Collectors.toList());
+    public Page<EquipmentResponse> getAllEquipment(Pageable pageable) {
+        Page<Equipment> page = equipmentRepository.findAllAvailable(pageable);
+        return page.map(equipmentMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
@@ -108,22 +110,20 @@ public class EquipmentService {
     }
 
     @Transactional(readOnly = true)
-    public List<EquipmentResponse> searchEquipment(String category, String city, String status) {
+    public Page<EquipmentResponse> searchEquipment(String category, String city, String status, Pageable pageable) {
         AvailabilityStatus enumStatus = null;
         if (status != null && !status.isBlank()) {
             try {
                 enumStatus = AvailabilityStatus.valueOf(status.toUpperCase());
             } catch (IllegalArgumentException e) {
-                // If invalid status string is provided, filter out by setting to invalid value or handling gracefully.
-                // We default to returning empty list or skipping filtering on status. Setting status to null skips filter.
+                // Return empty page or handle gracefully
             }
         }
 
         String catQuery = (category == null || category.isBlank()) ? null : category;
         String cityQuery = (city == null || city.isBlank()) ? null : city;
 
-        return equipmentRepository.searchEquipment(catQuery, cityQuery, enumStatus).stream()
-                .map(equipmentMapper::toResponse)
-                .collect(Collectors.toList());
+        Page<Equipment> page = equipmentRepository.searchEquipment(catQuery, cityQuery, enumStatus, pageable);
+        return page.map(equipmentMapper::toResponse);
     }
 }

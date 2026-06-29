@@ -76,6 +76,36 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
+    @ExceptionHandler(ImageUploadException.class)
+    public ResponseEntity<ApiResponse<Void>> handleImageUploadException(ImageUploadException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(InvalidImageException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidImageException(InvalidImageException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(MaximumImageLimitException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMaximumImageLimitException(MaximumImageLimitException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(UnauthorizedImageAccessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorizedImageAccessException(UnauthorizedImageAccessException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMaxUploadSizeExceeded(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        ApiResponse<Void> response = ApiResponse.error("Maximum upload size exceeded: File size exceeds the maximum limit of 5 MB", "Upload size exceeded");
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
         ApiResponse<Void> response = ApiResponse.error("Invalid email or password", "Authentication failed");

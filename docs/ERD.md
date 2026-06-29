@@ -14,6 +14,7 @@ erDiagram
     USER ||--o{ KYC_DOCUMENT : uploads
     USER ||--o{ NOTIFICATION : receives
     EQUIPMENT ||--o{ BOOKING : receives
+    EQUIPMENT ||--o{ EQUIPMENT_IMAGE : has
     BOOKING ||--o1 PAYMENT : requires
     BOOKING ||--o2 REVIEW : generates
 
@@ -46,8 +47,20 @@ erDiagram
         varchar availability_status
         varchar city
         varchar area
+        boolean deleted
         timestamp created_at
         timestamp updated_at
+    }
+
+    EQUIPMENT_IMAGE {
+        bigint id PK
+        bigint equipment_id FK
+        varchar file_name
+        varchar original_file_name
+        varchar content_type
+        varchar file_path
+        bigint file_size
+        timestamp uploaded_at
     }
 
     BOOKING {
@@ -107,7 +120,8 @@ erDiagram
 
 ## 2. Relationships & Referential Integrity
 *   `ROLE`: Many-to-One relationship mapping users to their specific system role.
-*   `EQUIPMENT`: References `USER` (owner) with `ON DELETE RESTRICT` (cannot delete active user with equipment listings). Deleting equipment deletes its details.
+*   `EQUIPMENT`: References `USER` (owner) with `ON DELETE RESTRICT` (cannot delete active user with equipment listings). Implements soft delete.
+*   `EQUIPMENT_IMAGE`: References `EQUIPMENT` with `ON DELETE CASCADE` (deleting an equipment listing removes its image records).
 *   `BOOKING`: References `EQUIPMENT` and `USER` (renter). 
 *   `PAYMENT`: References `BOOKING` with a One-to-One unique constraint.
 *   `REVIEW`: Enforces dual foreign keys pointing to `USER`.

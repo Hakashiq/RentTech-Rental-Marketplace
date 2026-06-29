@@ -59,7 +59,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/register", "/auth/login", "/auth/logout").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/equipment", "/equipment/{id}", "/equipment/search").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/equipment", "/equipment/{id}", "/equipment/search", "/equipment/*/images", "/uploads/**").permitAll()
                 .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
             );

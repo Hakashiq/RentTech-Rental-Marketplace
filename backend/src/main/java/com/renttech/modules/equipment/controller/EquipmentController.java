@@ -5,6 +5,10 @@ import com.renttech.modules.equipment.dto.EquipmentRequest;
 import com.renttech.modules.equipment.dto.EquipmentResponse;
 import com.renttech.modules.equipment.service.EquipmentService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,8 +39,10 @@ public class EquipmentController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<EquipmentResponse>>> getAllEquipment() {
-        List<EquipmentResponse> response = equipmentService.getAllEquipment();
+    public ResponseEntity<ApiResponse<Page<EquipmentResponse>>> getAllEquipment(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        
+        Page<EquipmentResponse> response = equipmentService.getAllEquipment(pageable);
         return ResponseEntity.ok(ApiResponse.success("Equipment listings retrieved successfully", response));
     }
 
@@ -74,12 +80,13 @@ public class EquipmentController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<ApiResponse<List<EquipmentResponse>>> searchEquipment(
+    public ResponseEntity<ApiResponse<Page<EquipmentResponse>>> searchEquipment(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String city,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) String status,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         
-        List<EquipmentResponse> response = equipmentService.searchEquipment(category, city, status);
+        Page<EquipmentResponse> response = equipmentService.searchEquipment(category, city, status, pageable);
         return ResponseEntity.ok(ApiResponse.success("Equipment search results compiled successfully", response));
     }
 }

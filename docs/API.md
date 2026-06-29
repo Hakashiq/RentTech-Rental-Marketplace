@@ -80,13 +80,39 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 *   `GET /admin/test` : Admin-only test endpoint (returns `200 OK` for ADMIN, `403` for USER, `401` for Guest).
 
 ### 2.4 Equipment Management (Catalog)
-*   `GET /equipment` : Fetch all available equipment listings (Public).
+*   `GET /equipment` : Fetch all available equipment listings (Public). Supports pagination and sorting (e.g. `?page=0&size=10&sort=dailyRentalPrice,asc`).
 *   `GET /equipment/{id}` : Fetch specific listing details (Public).
 *   `GET /equipment/my` : Fetch listings owned by authenticated caller (Auth required).
 *   `POST /equipment` : Create a new listing (Auth required).
 *   `PUT /equipment/{id}` : Edit own listing (Owner only).
-*   `DELETE /equipment/{id}` : Delete own listing (Owner only).
-*   `GET /equipment/search` : Search active listings by category, city, or status (Public).
+*   `DELETE /equipment/{id}` : Soft-delete own listing (Owner only, marks deleted=true and INACTIVE).
+*   `GET /equipment/search` : Search active listings by category, city, or status (Public). Supports pagination and sorting.
+
+### 2.5 Equipment Image Management
+*   `POST /equipment/{id}/images` : Upload an image to an equipment listing (Owner only, max 5 images, max 5MB, format: JPG/JPEG/PNG/WEBP).
+*   `GET /equipment/{id}/images` : Retrieve image metadata list for an equipment listing (Public).
+*   `DELETE /equipment/{id}/images/{imageId}` : Delete an equipment image (Owner only).
+
+#### [POST] `/equipment/{id}/images` (Example Request)
+-   **Content-Type**: `multipart/form-data`
+-   **Body Parameter**: `file` (Multipart file)
+-   **Response (200 OK)**:
+    ```json
+    {
+      "success": true,
+      "message": "Image uploaded successfully",
+      "data": {
+        "id": 1,
+        "equipmentId": 3,
+        "fileName": "f523bbb9-97c2-4967-85f5-d3e42479918d_test.jpg",
+        "originalFileName": "test.jpg",
+        "contentType": "image/jpeg",
+        "fileSize": 1024,
+        "imageUrl": "/uploads/equipment/3/f523bbb9-97c2-4967-85f5-d3e42479918d_test.jpg",
+        "uploadedAt": "2026-06-29T14:32:16Z"
+      }
+    }
+    ```
 
 #### [POST] `/equipment` (Example Payload)
 -   **Request**:
@@ -122,7 +148,7 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
     }
     ```
 
-### 2.5 Booking System
+### 2.6 Booking System
 *   `POST /bookings` : Request an item booking (Auth required).
 *   `GET /bookings/my` : Fetch booking requests submitted by the authenticated renter (Auth required).
 *   `GET /bookings/owner` : Fetch incoming booking requests for equipment owned by caller (Auth required).
@@ -161,10 +187,10 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
     }
     ```
 
-### 2.6 Reviews & Ratings
+### 2.7 Reviews & Ratings
 *   `POST /reviews` : Submit post-rental review.
 
-### 2.7 Admin KYC Document Submissions
+### 2.8 Admin KYC Document Submissions
 *   `POST /kyc/upload` : Upload identity documents and selfies.
 *   `GET /admin/kyc/pending` : Fetch pending KYC reviews queue (Admin only).
 *   `POST /admin/kyc/{id}/resolve` : Approve/Reject document.

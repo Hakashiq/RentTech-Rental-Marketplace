@@ -4,6 +4,20 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.6.0] — 2026-06-29
+
+### Added
+-   **Image Subsystem**: Implemented local multipart file upload management for equipment listings.
+-   **REST Controllers**: Exposed endpoints `/equipment/{id}/images` (POST/GET) and `/equipment/{id}/images/{imageId}` (DELETE) for listing metadata.
+-   **Decoupled Storage Abstraction**: Introduced a `StorageService` interface and `LocalStorageService` implementation, enabling future cloud storage migration (S3/Cloudinary) without database refactoring.
+-   **Resource Static Mapping**: Mapped `/uploads/**` to serve files statically from the local file system.
+-   **Pagination & Sorting**: Integrated paginated list fetches (`Pageable` default limits) and sorting orders on search/catalog browse queries.
+-   **Soft Delete**: Converted equipment listing delete requests to flip a `deleted` flag and set `INACTIVE` state, retaining database rows for historical bookings while hiding them from browse results.
+-   **Image Constraint Validations**: Configured file validations blocking empty uploads, oversized files (> 5MB), unsupported types (non JPG/JPEG/PNG/WEBP), and listings exceeding the maximum limit of 5 images.
+-   **PowerShell Integration suite**: Implemented and executed 10 test cases confirming pagination sorting, image uploading, static retrieval, size/type constraint checks, upload limit checks, metadata listing, delete cleaning, and soft-delete visibility.
+
+---
+
 ## [1.5.0] — 2026-06-29
 
 ### Added

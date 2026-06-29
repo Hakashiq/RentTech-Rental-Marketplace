@@ -47,6 +47,9 @@ public class Equipment {
     @Column(nullable = false)
     private String area;
 
+    @Column(nullable = false)
+    private boolean deleted = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -63,7 +66,7 @@ public class Equipment {
 
     public Equipment(Long id, String title, String description, String category, String brand, String model,
                      String equipmentCondition, BigDecimal dailyRentalPrice, BigDecimal securityDeposit,
-                     AvailabilityStatus availabilityStatus, String city, String area, LocalDateTime createdAt,
+                     AvailabilityStatus availabilityStatus, String city, String area, boolean deleted, LocalDateTime createdAt,
                      LocalDateTime updatedAt, User owner) {
         this.id = id;
         this.title = title;
@@ -77,6 +80,7 @@ public class Equipment {
         this.availabilityStatus = availabilityStatus;
         this.city = city;
         this.area = area;
+        this.deleted = deleted;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.owner = owner;
@@ -178,6 +182,14 @@ public class Equipment {
         this.area = area;
     }
 
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -220,6 +232,7 @@ public class Equipment {
         private AvailabilityStatus availabilityStatus;
         private String city = "Coimbatore";
         private String area;
+        private boolean deleted = false;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
         private User owner;
@@ -284,6 +297,11 @@ public class Equipment {
             return this;
         }
 
+        public EquipmentBuilder deleted(boolean deleted) {
+            this.deleted = deleted;
+            return this;
+        }
+
         public EquipmentBuilder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
@@ -301,7 +319,7 @@ public class Equipment {
 
         public Equipment build() {
             return new Equipment(id, title, description, category, brand, model, equipmentCondition,
-                    dailyRentalPrice, securityDeposit, availabilityStatus, city, area, createdAt, updatedAt, owner);
+                    dailyRentalPrice, securityDeposit, availabilityStatus, city, area, deleted, createdAt, updatedAt, owner);
         }
     }
 }

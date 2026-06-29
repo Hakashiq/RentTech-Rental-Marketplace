@@ -25,8 +25,8 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 ## 4. Equipment Management
 - `[x]` Implement Category mapping and fields
 - `[x]` Implement Listing Creation (`POST /equipment`)
-- `[x]` Implement Listing Updates and Deletions
-- `[ ]` Implement File/Image Upload helper for listing photos
+- `[x]` Implement Listing Updates and Deletions (Soft-delete complete)
+- `[x]` Implement File/Image Upload helper for listing photos (Local Storage complete)
 
 ## 5. Search & Filtering
 - `[x]` Implement text query and category filtering

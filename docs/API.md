@@ -123,9 +123,43 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
     ```
 
 ### 2.5 Booking System
-*   `POST /bookings` : Request an item booking.
-*   `PATCH /bookings/{id}/status` : Accept/Reject/Complete status transitions.
-*   `POST /bookings/{id}/handoff` : Upload check-in/out verification checklists.
+*   `POST /bookings` : Request an item booking (Auth required).
+*   `GET /bookings/my` : Fetch booking requests submitted by the authenticated renter (Auth required).
+*   `GET /bookings/owner` : Fetch incoming booking requests for equipment owned by caller (Auth required).
+*   `GET /bookings/{id}` : Fetch detailed booking details (Owner or Renter only).
+*   `PUT /bookings/{id}/accept` : Accept a pending booking request (Owner only).
+*   `PUT /bookings/{id}/reject` : Reject a pending booking request (Owner only).
+*   `PUT /bookings/{id}/cancel` : Cancel a pending booking request (Renter only).
+
+#### [POST] `/bookings` (Example Payload)
+-   **Request**:
+    ```json
+    {
+      "equipmentId": 2,
+      "startDate": "2026-07-04",
+      "endDate": "2026-07-09"
+    }
+    ```
+-   **Response (201 Created)**:
+    ```json
+    {
+      "success": true,
+      "message": "Booking request created successfully",
+      "data": {
+        "id": 1,
+        "equipmentId": 2,
+        "equipmentTitle": "DJI Mavic 3 Pro",
+        "renterId": 5,
+        "renterEmail": "user_b@renttech.com",
+        "ownerId": 2,
+        "ownerEmail": "user@renttech.com",
+        "startDate": "2026-07-04",
+        "endDate": "2026-07-09",
+        "totalPrice": 15000.00,
+        "bookingStatus": "PENDING"
+      }
+    }
+    ```
 
 ### 2.6 Reviews & Ratings
 *   `POST /reviews` : Submit post-rental review.

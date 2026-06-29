@@ -1,0 +1,29 @@
+package com.renttech.modules.booking.repository;
+
+import com.renttech.modules.booking.entity.Booking;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+
+    @Query("SELECT b FROM Booking b WHERE b.renter.email = :email")
+    List<Booking> findByRenterEmail(@Param("email") String email);
+
+    @Query("SELECT b FROM Booking b WHERE b.owner.email = :email")
+    List<Booking> findByOwnerEmail(@Param("email") String email);
+
+    @Query("SELECT b FROM Booking b WHERE b.equipment.id = :equipId " +
+           "AND b.bookingStatus = 'ACCEPTED' " +
+           "AND b.startDate < :endDate AND b.endDate > :startDate")
+    List<Booking> findOverlappingAcceptedBookings(
+            @Param("equipId") Long equipId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
+}

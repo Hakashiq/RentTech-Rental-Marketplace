@@ -52,6 +52,30 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
+    @ExceptionHandler(BookingNotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBookingNotFound(BookingNotFoundException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BookingConflictException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBookingConflict(BookingConflictException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(InvalidBookingException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidBooking(InvalidBookingException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(UnauthorizedBookingAccessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorizedBookingAccess(UnauthorizedBookingAccessException ex) {
+        ApiResponse<Void> response = ApiResponse.error(ex.getMessage(), ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
         ApiResponse<Void> response = ApiResponse.error("Invalid email or password", "Authentication failed");

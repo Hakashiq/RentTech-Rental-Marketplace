@@ -52,14 +52,15 @@ erDiagram
 
     BOOKING {
         bigint id PK
-        bigint listing_id FK
+        bigint equipment_id FK
         bigint renter_id FK
+        bigint owner_id FK
         date start_date
         date end_date
-        varchar status
-        text handoff_checkin_photo
-        text handoff_checkout_photo
+        decimal total_price
+        varchar booking_status
         timestamp created_at
+        timestamp updated_at
     }
 
     PAYMENT {

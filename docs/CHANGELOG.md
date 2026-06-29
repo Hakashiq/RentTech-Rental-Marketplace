@@ -4,6 +4,18 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.5.0] — 2026-06-29
+
+### Added
+-   **Booking Core Module**: Implemented full lifecycle of rental requests (PENDING, ACCEPTED, REJECTED, CANCELLED).
+-   **REST Controllers**: Exposed endpoints `/bookings`, `/bookings/my`, `/bookings/owner`, `/bookings/{id}`, `/bookings/{id}/accept`, `/bookings/{id}/reject`, and `/bookings/{id}/cancel`.
+-   **Automated Price Calculation**: Service-level calculation computing total rental price based on (rental days * daily rental price).
+-   **Overlap Resolution Logic**: Implemented database validation checking that no two overlapping ACCEPTED bookings can exist for the same equipment.
+-   **Business Gating Rules**: Prevented users from booking their own items, verified equipment is AVAILABLE, blocked past start dates, and verified renter/owner action authorizations.
+-   **PowerShell Integration suite**: Implemented and executed 11 test cases confirming booking request creation, correct pricing, self-booking rejection, date ranges validation, owner accept/reject flow, renter cancel flow, overlap blocking, and list queries.
+
+---
+
 ## [1.4.0] — 2026-06-29
 
 ### Added

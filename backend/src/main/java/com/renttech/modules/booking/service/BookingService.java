@@ -1,0 +1,190 @@
+package com.renttech.modules.booking.service;
+
+import com.renttech.exception.*;
+import com.renttech.modules.booking.dto.BookingRequest;
+import com.renttech.modules.booking.dto.BookingResponse;
+import com.renttech.modules.booking.entity.Booking;
+import com.renttech.modules.booking.entity.BookingStatus;
+import com.renttech.modules.booking.mapper.BookingMapper;
+import com.renttech.modules.booking.repository.BookingRepository;
+import com.renttech.modules.equipment.entity.AvailabilityStatus;
+import com.renttech.modules.equipment.entity.Equipment;
+import com.renttech.modules.equipment.repository.EquipmentRepository;
+import com.renttech.modules.user.entity.User;
+import com.renttech.modules.user.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class BookingService {
+
+    private final BookingRepository bookingRepository;
+    private final EquipmentRepository equipmentRepository;
+    private final UserRepository userRepository;
+    private final BookingMapper bookingMapper;
+
+    public BookingService(BookingRepository bookingRepository, EquipmentRepository equipmentRepository,
+                          UserRepository userRepository, BookingMapper bookingMapper) {
+        this.bookingRepository = bookingRepository;
+        this.equipmentRepository = equipmentRepository;
+        this.userRepository = userRepository;
+        this.bookingMapper = bookingMapper;
+    }
+
+    @Transactional
+    public BookingResponse createBooking(BookingRequest request, String renterEmail) {
+        User renter = userRepository.findByEmail(renterEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Renter user not found with email: " + renterEmail));
+
+        Equipment equipment = equipmentRepository.findById(request.getEquipmentId())
+                .orElseThrow(() -> new EquipmentNotFoundException("Equipment listing not found with ID: " + request.getEquipmentId()));
+
+        // Rule 2: Cannot book own equipment
+        if (equipment.getOwner().getEmail().equals(renterEmail)) {
+            throw new InvalidBookingException("You cannot book your own equipment listing");
+        }
+
+        // Rule 3: Only AVAILABLE equipment can be booked
+        if (equipment.getAvailabilityStatus() != AvailabilityStatus.AVAILABLE) {
+            throw new InvalidBookingException("This equipment listing is currently not available for booking");
+        }
+
+        LocalDate start = request.getStartDate();
+        LocalDate end = request.getEndDate();
+
+        // Rule 4: Valid date range (startDate < endDate)
+        if (start == null || end == null) {
+            throw new InvalidBookingException("Start date and end date are required");
+        }
+        if (!start.isBefore(end)) {
+            throw new InvalidBookingException("Start date must be before end date");
+        }
+
+        // Rule 4: Future dates only
+        if (start.isBefore(LocalDate.now())) {
+            throw new InvalidBookingException("Booking dates must be in the future");
+        }
+
+        // Rule 5: Prevent overlapping accepted bookings
+        List<Booking> overlapping = bookingRepository.findOverlappingAcceptedBookings(equipment.getId(), start, end);
+        if (!overlapping.isEmpty()) {
+            throw new BookingConflictException("The requested dates overlap with an already accepted booking for this equipment");
+        }
+
+        // Price calculation: days * dailyRentalPrice
+        long days = ChronoUnit.DAYS.between(start, end);
+        BigDecimal totalPrice = BigDecimal.valueOf(days).multiply(equipment.getDailyRentalPrice());
+
+        Booking booking = Booking.builder()
+                .equipment(equipment)
+                .renter(renter)
+                .owner(equipment.getOwner())
+                .startDate(start)
+                .endDate(end)
+                .totalPrice(totalPrice)
+                .bookingStatus(BookingStatus.PENDING)
+                .build();
+
+        Booking savedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(savedBooking);
+    }
+
+    @Transactional
+    public BookingResponse acceptBooking(Long id, String ownerEmail) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Rule 6: Only equipment owner can accept
+        if (!booking.getOwner().getEmail().equals(ownerEmail)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to accept this booking request");
+        }
+
+        // Rule 8: Completed / terminated bookings cannot be modified
+        if (booking.getBookingStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingException("Only pending booking requests can be accepted");
+        }
+
+        // Rule 5: Prevent overlapping accepted bookings
+        List<Booking> overlapping = bookingRepository.findOverlappingAcceptedBookings(
+                booking.getEquipment().getId(), booking.getStartDate(), booking.getEndDate()
+        );
+        if (!overlapping.isEmpty()) {
+            throw new BookingConflictException("Cannot accept this request because it overlaps with an already accepted booking");
+        }
+
+        booking.setBookingStatus(BookingStatus.ACCEPTED);
+        Booking updatedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(updatedBooking);
+    }
+
+    @Transactional
+    public BookingResponse rejectBooking(Long id, String ownerEmail) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Rule 6: Only equipment owner can reject
+        if (!booking.getOwner().getEmail().equals(ownerEmail)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to reject this booking request");
+        }
+
+        if (booking.getBookingStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingException("Only pending booking requests can be rejected");
+        }
+
+        booking.setBookingStatus(BookingStatus.REJECTED);
+        Booking updatedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(updatedBooking);
+    }
+
+    @Transactional
+    public BookingResponse cancelBooking(Long id, String renterEmail) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Rule 7: Only the renter can cancel a pending booking
+        if (!booking.getRenter().getEmail().equals(renterEmail)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to cancel this booking request");
+        }
+
+        if (booking.getBookingStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingException("Only pending booking requests can be cancelled");
+        }
+
+        booking.setBookingStatus(BookingStatus.CANCELLED);
+        Booking updatedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(updatedBooking);
+    }
+
+    @Transactional(readOnly = true)
+    public BookingResponse getBookingById(Long id, String email) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Authorization: Only owner or renter can view details
+        if (!booking.getOwner().getEmail().equals(email) && !booking.getRenter().getEmail().equals(email)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to view this booking request");
+        }
+
+        return bookingMapper.toResponse(booking);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse> getMyBookings(String renterEmail) {
+        return bookingRepository.findByRenterEmail(renterEmail).stream()
+                .map(bookingMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse> getOwnerBookings(String ownerEmail) {
+        return bookingRepository.findByOwnerEmail(ownerEmail).stream()
+                .map(bookingMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+}

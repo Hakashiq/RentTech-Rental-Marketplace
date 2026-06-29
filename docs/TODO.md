@@ -33,9 +33,9 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[x]` Implement neighborhood/location sorting within Coimbatore
 
 ## 6. Booking System
-- `[ ]` Implement booking date validation use case (prevent overlaps)
-- `[ ]` Implement Booking Request endpoint (`POST /api/v1/bookings`)
-- `[ ]` Implement Status patch endpoint (Accept/Reject/Cancel)
+- `[x]` Implement booking date validation use case (prevent overlaps)
+- `[x]` Implement Booking Request endpoint (`POST /bookings`)
+- `[x]` Implement Status endpoints (Accept/Reject/Cancel)
 - `[ ]` Implement Handoff Checklist uploads (check-in/check-out photo links)
 
 ## 7. Reviews & Ratings

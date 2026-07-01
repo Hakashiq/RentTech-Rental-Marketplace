@@ -11,7 +11,6 @@ const KYCAlertBanner = () => {
   const [rejectionReason, setRejectionReason] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Do not show for guests or admin users, or on the actual KYC submission page
   const isKycPage = location.pathname.startsWith('/kyc');
   const isAdmin = user?.role === 'ROLE_ADMIN';
 
@@ -43,48 +42,54 @@ const KYCAlertBanner = () => {
   if (kycStatus === 'APPROVED') return null;
 
   return (
-    <div className="mb-6 rounded-lg overflow-hidden border">
-      {/* CASE 1: No KYC submitted */}
+    <div className="mb-6 rounded-xl overflow-hidden border shadow-stitch-sm">
+      {/* CASE 1: No KYC submitted (Light Blue Info Alert) */}
       {kycStatus === 'NONE' && (
-        <div className="bg-amber-950/20 border-amber-800/40 text-amber-300 p-4 flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center space-x-3">
-            <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+        <div className="bg-blue-50 border-blue-200 text-blue-800 p-4.5 flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center space-x-3.5">
+            <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
+              <AlertTriangle className="h-5 w-5 shrink-0" />
+            </div>
             <div>
-              <p className="font-semibold">Verify Your Identity</p>
-              <p className="text-sm text-slate-400">You must complete KYC verification before you can list your equipment or upload images.</p>
+              <p className="font-bold text-slate-900">Identity Verification Required</p>
+              <p className="text-sm text-slate-500 mt-0.5">Please complete identity validation to list equipment assets.</p>
             </div>
           </div>
-          <Link to="/kyc/submit" className="bg-amber-600 hover:bg-amber-500 text-slate-950 px-4 py-2 rounded-md text-sm font-semibold shadow-md shadow-amber-600/10 transition-colors">
+          <Link to="/kyc/submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 transition-colors">
             Get Verified
           </Link>
         </div>
       )}
 
-      {/* CASE 2: KYC is Pending */}
+      {/* CASE 2: KYC is Pending (Stitch Amber Warning Alert) */}
       {kycStatus === 'PENDING' && (
-        <div className="bg-blue-950/20 border-blue-800/40 text-blue-300 p-4 flex items-center space-x-3">
-          <Clock className="h-5 w-5 text-blue-400 shrink-0 animate-pulse" />
+        <div className="bg-amber-50 border-amber-200 text-amber-800 p-4.5 flex items-center space-x-3.5">
+          <div className="p-2 bg-amber-100 rounded-lg text-amber-600 animate-pulse">
+            <Clock className="h-5 w-5 shrink-0" />
+          </div>
           <div>
-            <p className="font-semibold">KYC Verification Pending</p>
-            <p className="text-sm text-slate-400">An administrator is currently reviewing your identity files. You will be able to manage equipment listings once approved.</p>
+            <p className="font-bold text-slate-900">Identity Review in Progress</p>
+            <p className="text-sm text-slate-500 mt-0.5">An admin is verifying your documents. You can list gear once verified.</p>
           </div>
         </div>
       )}
 
-      {/* CASE 3: KYC is Rejected */}
+      {/* CASE 3: KYC is Rejected (Stitch Rose Error Alert) */}
       {kycStatus === 'REJECTED' && (
-        <div className="bg-rose-950/20 border-rose-800/40 text-rose-300 p-4 flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center space-x-3">
-            <ShieldAlert className="h-5 w-5 text-rose-500 shrink-0" />
+        <div className="bg-red-50 border-red-200 text-red-800 p-4.5 flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center space-x-3.5">
+            <div className="p-2 bg-red-100 rounded-lg text-red-600">
+              <ShieldAlert className="h-5 w-5 shrink-0" />
+            </div>
             <div>
-              <p className="font-semibold text-rose-400">KYC Verification Rejected</p>
-              <p className="text-sm text-slate-400">
-                Reason: <span className="font-medium text-rose-300">"{rejectionReason || 'No reason provided by reviewer'}"</span>.
+              <p className="font-bold text-slate-900">Verification Rejected</p>
+              <p className="text-sm text-slate-500 mt-0.5">
+                Feedback: <span className="font-bold text-red-700">"{rejectionReason || 'Details unclear'}"</span>.
               </p>
             </div>
           </div>
-          <Link to="/kyc/submit" className="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-md text-sm font-semibold shadow-md shadow-rose-600/10 transition-colors">
-            Resubmit Documents
+          <Link to="/kyc/submit" className="bg-red-600 hover:bg-red-700 text-white px-4.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-red-600/10 transition-colors">
+            Resubmit ID
           </Link>
         </div>
       )}

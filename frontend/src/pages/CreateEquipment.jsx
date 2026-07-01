@@ -8,16 +8,13 @@ const CreateEquipment = () => {
   const navigate = useNavigate();
   const { register, handleSubmit, formState: { errors } } = useForm();
 
-  // KYC Verification Gating Status
   const [kycVerified, setKycVerified] = useState(false);
   const [kycLoading, setKycLoading] = useState(true);
 
-  // Form Submission States
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Local Image Upload States
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState('');
 
@@ -47,21 +44,19 @@ const CreateEquipment = () => {
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
     
-    // Check limit: Max 5 images
     if (selectedFiles.length + files.length > 5) {
       setErrorMessage('You can upload a maximum of 5 images per equipment listing.');
       return;
     }
 
-    // Check size & formats
     const validFiles = [];
     for (let file of files) {
-      if (file.size > 5242880) { // 5 MB
+      if (file.size > 5242880) {
         setErrorMessage(`File "${file.name}" exceeds the 5MB size limit.`);
         return;
       }
       if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type.toLowerCase())) {
-        setErrorMessage(`File "${file.name}" has an unsupported format. Only JPG, JPEG, PNG, and WEBP are allowed.`);
+        setErrorMessage(`File "${file.name}" has an unsupported format.`);
         return;
       }
       validFiles.push(file);
@@ -82,20 +77,15 @@ const CreateEquipment = () => {
     setUploadProgress('');
 
     try {
-      // 1. Submit equipment metadata
       const response = await client.post('/equipment', data);
       if (response.data && response.data.success) {
         const createdEquipment = response.data.data;
         const equipmentId = createdEquipment.id;
 
-        // 2. Upload images sequentially if any files are selected
         if (selectedFiles.length > 0) {
-          setUploadProgress('Uploading files (0/' + selectedFiles.length + ')...');
-          
           for (let i = 0; i < selectedFiles.length; i++) {
             const formData = new FormData();
             formData.append('file', selectedFiles[i]);
-            
             setUploadProgress(`Uploading image ${i + 1} of ${selectedFiles.length}...`);
             await client.post(`/equipment/${equipmentId}/images`, formData, {
               headers: { 'Content-Type': 'multipart/form-data' }
@@ -119,25 +109,24 @@ const CreateEquipment = () => {
   if (kycLoading) {
     return (
       <div className="flex justify-center py-36">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-violet-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
       </div>
     );
   }
 
-  // Gate content if KYC is not approved
   if (!kycVerified) {
     return (
-      <div className="max-w-xl mx-auto py-12 text-center space-y-6 bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-xl">
+      <div className="max-w-xl mx-auto py-12 text-center space-y-6 bg-white border border-slate-200 p-8 rounded-xl shadow-stitch-md">
         <AlertTriangle className="h-16 w-16 text-amber-500 mx-auto" />
-        <h2 className="text-2xl font-extrabold text-white">KYC Verification Required</h2>
-        <p className="text-slate-400">
+        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">KYC Verification Required</h2>
+        <p className="text-slate-500 text-sm leading-relaxed">
           Only users with an APPROVED identity verification status can publish equipment listings or upload photos.
         </p>
         <div className="pt-2 flex justify-center gap-4">
-          <Link to="/" className="border border-slate-700 hover:bg-slate-800 text-slate-300 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors">
+          <Link to="/" className="border border-slate-200 hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors">
             Browse Catalog
           </Link>
-          <Link to="/kyc/submit" className="bg-violet-600 hover:bg-violet-500 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg shadow-violet-600/10 transition-all">
+          <Link to="/kyc/submit" className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 transition-all">
             Verify Identity
           </Link>
         </div>
@@ -146,198 +135,196 @@ const CreateEquipment = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 font-sans">
       {/* Header */}
       <div className="flex items-center space-x-3">
-        <Link to="/my-equipment" className="text-slate-400 hover:text-white p-2 rounded-md">
+        <Link to="/my-equipment" className="text-slate-500 hover:text-slate-950 p-2 rounded-lg hover:bg-slate-100 transition-colors">
           <ChevronLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h2 className="text-2xl font-extrabold text-white">List New Equipment</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">List New Equipment</h2>
           <p className="text-sm text-slate-500">Publish equipment details to the community rentals catalog</p>
         </div>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-md">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-stitch-sm">
         
         {errorMessage && (
-          <div className="mb-6 bg-rose-950/20 border border-rose-800/40 text-rose-300 p-4 rounded-md flex items-center space-x-2 text-sm">
-            <AlertTriangle className="h-5 w-5 text-rose-500 shrink-0" />
+          <div className="mb-6 bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg flex items-center space-x-2 text-sm font-semibold">
+            <AlertTriangle className="h-5 w-5 text-red-600 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {successMessage && (
-          <div className="mb-6 bg-emerald-950/20 border border-emerald-800/40 text-emerald-400 p-4 rounded-md flex items-center space-x-2 text-sm">
-            <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
+          <div className="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-lg flex items-center space-x-2 text-sm font-semibold">
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
             <span>{successMessage}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           
-          {/* Section 1: Listing Details */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Title */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Listing Title</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Listing Title</label>
               <input
                 type="text"
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-950 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="e.g., Sony FX3 cinema camera with cage"
                 {...register('title', { required: 'Listing title is required' })}
               />
-              {errors.title && <p className="mt-1 text-xs text-rose-400">{errors.title.message}</p>}
+              {errors.title && <p className="mt-1 text-xs text-red-500">{errors.title.message}</p>}
             </div>
 
             {/* Description */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Description</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Description</label>
               <textarea
                 rows={4}
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="Provide detailed description of what is included, lens mounts, cables, accessories..."
                 {...register('description', { required: 'Description is required' })}
               />
-              {errors.description && <p className="mt-1 text-xs text-rose-400">{errors.description.message}</p>}
+              {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description.message}</p>}
             </div>
 
             {/* Category */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Category</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Category</label>
               <select
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm cursor-pointer"
+                className="bg-slate-50 border border-slate-200 text-slate-950 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm cursor-pointer font-medium"
                 {...register('category', { required: 'Category is required' })}
               >
                 <option value="">Select Category</option>
                 {categories.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              {errors.category && <p className="mt-1 text-xs text-rose-400">{errors.category.message}</p>}
+              {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category.message}</p>}
             </div>
 
             {/* Condition */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Equipment Condition</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Equipment Condition</label>
               <select
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm cursor-pointer"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm cursor-pointer font-medium"
                 {...register('equipmentCondition', { required: 'Condition is required' })}
               >
                 <option value="">Select Condition</option>
                 {conditions.map(cd => <option key={cd} value={cd}>{cd}</option>)}
               </select>
-              {errors.equipmentCondition && <p className="mt-1 text-xs text-rose-400">{errors.equipmentCondition.message}</p>}
+              {errors.equipmentCondition && <p className="mt-1 text-xs text-red-500">{errors.equipmentCondition.message}</p>}
             </div>
 
             {/* Brand */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Brand</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Brand</label>
               <input
                 type="text"
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="e.g., Sony"
                 {...register('brand', { required: 'Brand is required' })}
               />
-              {errors.brand && <p className="mt-1 text-xs text-rose-400">{errors.brand.message}</p>}
+              {errors.brand && <p className="mt-1 text-xs text-red-500">{errors.brand.message}</p>}
             </div>
 
             {/* Model */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Model</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Model</label>
               <input
                 type="text"
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="e.g., FX3 Cinema"
                 {...register('model', { required: 'Model is required' })}
               />
-              {errors.model && <p className="mt-1 text-xs text-rose-400">{errors.model.message}</p>}
+              {errors.model && <p className="mt-1 text-xs text-red-500">{errors.model.message}</p>}
             </div>
 
             {/* Daily Price */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Daily Rental Price (₹)</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Daily Rental Price (₹)</label>
               <input
                 type="number"
                 step="0.01"
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="₹800.00"
                 {...register('dailyRentalPrice', { 
                   required: 'Daily price is required',
                   min: { value: 1, message: 'Price must be greater than 0' }
                 })}
               />
-              {errors.dailyRentalPrice && <p className="mt-1 text-xs text-rose-400">{errors.dailyRentalPrice.message}</p>}
+              {errors.dailyRentalPrice && <p className="mt-1 text-xs text-red-500">{errors.dailyRentalPrice.message}</p>}
             </div>
 
             {/* Security Deposit */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Security Deposit (₹)</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Security Deposit (₹)</label>
               <input
                 type="number"
                 step="0.01"
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="₹5000.00"
                 {...register('securityDeposit', { 
                   required: 'Security deposit is required',
                   min: { value: 0, message: 'Deposit cannot be negative' }
                 })}
               />
-              {errors.securityDeposit && <p className="mt-1 text-xs text-rose-400">{errors.securityDeposit.message}</p>}
+              {errors.securityDeposit && <p className="mt-1 text-xs text-red-500">{errors.securityDeposit.message}</p>}
             </div>
 
             {/* City */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">City</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">City</label>
               <select
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm cursor-pointer"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm cursor-pointer font-medium"
                 {...register('city', { required: 'City is required' })}
               >
                 <option value="">Select City</option>
                 {cities.map(ct => <option key={ct} value={ct}>{ct}</option>)}
               </select>
-              {errors.city && <p className="mt-1 text-xs text-rose-400">{errors.city.message}</p>}
+              {errors.city && <p className="mt-1 text-xs text-red-500">{errors.city.message}</p>}
             </div>
 
             {/* Area */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Neighborhood / Area</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Neighborhood / Area</label>
               <input
                 type="text"
                 disabled={submitting}
-                className="bg-slate-950 border border-slate-800 text-slate-100 block w-full px-3.5 py-2.5 rounded-md focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-700"
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="e.g., Gandhipuram"
                 {...register('area', { required: 'Area is required' })}
               />
-              {errors.area && <p className="mt-1 text-xs text-rose-400">{errors.area.message}</p>}
+              {errors.area && <p className="mt-1 text-xs text-red-500">{errors.area.message}</p>}
             </div>
 
           </div>
 
-          {/* Section 2: Photo Uploads */}
-          <div className="border-t border-slate-800/80 pt-6 space-y-4">
+          {/* Section 2: Photo Uploads conforming to Stitch */}
+          <div className="border-t border-slate-100 pt-6 space-y-4">
             <div>
-              <h3 className="font-bold text-slate-300 flex items-center gap-1.5 text-base">
-                <Camera className="h-5 w-5 text-violet-400" /> Equipment Images
+              <h3 className="font-bold text-slate-800 flex items-center gap-1.5 text-base">
+                <Camera className="h-5 w-5 text-blue-600" /> Equipment Images
               </h3>
-              <p className="text-xs text-slate-500 mt-1">Upload up to 5 photos of the actual equipment (JPG, JPEG, PNG, WEBP, &lt;= 5MB each)</p>
+              <p className="text-xs text-slate-400 mt-1">Upload up to 5 photos of the actual equipment (JPG, JPEG, PNG, WEBP, &lt;= 5MB each)</p>
             </div>
 
-            {/* File Input widget */}
             <div className="flex items-center justify-center w-full">
-              <label className="flex flex-col items-center justify-center w-full h-32 border border-dashed border-slate-800 rounded-xl hover:border-slate-700 cursor-pointer bg-slate-950/20 hover:bg-slate-950/40 transition-colors">
+              <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-xl hover:border-slate-350 cursor-pointer bg-slate-50/50 hover:bg-slate-100/50 transition-colors">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                  <ImageIcon className="h-10 w-10 text-slate-600 mb-2" />
-                  <p className="text-sm text-slate-400"><span className="font-semibold text-violet-400">Click to upload</span> or drag and drop</p>
-                  <p className="text-xs text-slate-600">JPG, PNG, JPEG, or WEBP (Max 5MB)</p>
+                  <ImageIcon className="h-10 w-10 text-slate-300 mb-2" />
+                  <p className="text-sm text-slate-500"><span className="font-bold text-blue-600">Click to upload</span> or drag and drop</p>
+                  <p className="text-xs text-slate-400 mt-1">JPG, PNG, JPEG, or WEBP (Max 5MB)</p>
                 </div>
                 <input
                   type="file"
@@ -350,23 +337,21 @@ const CreateEquipment = () => {
               </label>
             </div>
 
-            {/* Upload progress text */}
             {uploadProgress && (
-              <p className="text-sm font-semibold text-violet-400 animate-pulse">{uploadProgress}</p>
+              <p className="text-sm font-semibold text-blue-600 animate-pulse">{uploadProgress}</p>
             )}
 
-            {/* File Preview list */}
             {selectedFiles.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-2">
                 {selectedFiles.map((file, idx) => {
                   const previewUrl = URL.createObjectURL(file);
                   return (
-                    <div key={idx} className="relative h-20 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden group">
+                    <div key={idx} className="relative h-20 bg-slate-100 border border-slate-200 rounded-lg overflow-hidden group shadow-sm">
                       <img src={previewUrl} alt="" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => removeFile(idx)}
-                        className="absolute inset-0 bg-rose-950/80 text-rose-300 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute inset-0 bg-red-950/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                       >
                         <Trash2 className="h-5 w-5" />
                       </button>
@@ -378,17 +363,17 @@ const CreateEquipment = () => {
           </div>
 
           {/* Form Actions */}
-          <div className="border-t border-slate-800/80 pt-6 flex justify-end space-x-3">
+          <div className="border-t border-slate-100 pt-6 flex justify-end space-x-3">
             <Link
               to="/my-equipment"
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-bold border border-slate-200 transition-colors"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="bg-violet-600 hover:bg-violet-500 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg shadow-violet-600/10 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>

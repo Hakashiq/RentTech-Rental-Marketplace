@@ -30,54 +30,54 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-flex items-center space-x-2 text-violet-500 hover:text-violet-400">
-          <Camera className="h-10 w-10" />
-          <span className="font-bold text-2xl text-white">RentTech</span>
+        <Link to="/" className="inline-flex items-center space-x-2 text-blue-600 hover:text-blue-700">
+          <Camera className="h-10 w-10 text-blue-600" />
+          <span className="font-extrabold text-2xl text-slate-900 tracking-tight">RentTech</span>
         </Link>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-slate-100 tracking-tight">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-slate-900 tracking-tight">
           Sign in to your account
         </h2>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-slate-500">
           Or{' '}
-          <Link to="/register" className="font-medium text-violet-400 hover:text-violet-300 transition-colors">
+          <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-500 transition-colors">
             create a new account
           </Link>
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-slate-900 border border-slate-800 py-8 px-4 shadow-xl sm:rounded-lg sm:px-10 backdrop-blur-sm">
+        <div className="bg-white border border-slate-200/80 py-8 px-4 shadow-stitch-md sm:rounded-xl sm:px-10">
           
           {/* Info Alerts */}
           {expiredSession && (
-            <div className="mb-4 bg-amber-950/20 border border-amber-800/40 text-amber-300 p-3 rounded-md flex items-center space-x-2 text-sm">
-              <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
-              <span>Your session has expired. Please sign in again.</span>
+            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-lg flex items-center space-x-2 text-sm">
+              <AlertCircle className="h-4.5 w-4.5 shrink-0 text-amber-600" />
+              <span className="font-medium">Your session has expired. Please sign in again.</span>
             </div>
           )}
 
           {errorMessage && (
-            <div className="mb-4 bg-rose-950/20 border border-rose-800/40 text-rose-300 p-3 rounded-md flex items-center space-x-2 text-sm">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
-              <span>{errorMessage}</span>
+            <div className="mb-4 bg-red-50 border border-red-200 text-red-800 p-3 rounded-lg flex items-center space-x-2 text-sm">
+              <AlertCircle className="h-4.5 w-4.5 shrink-0 text-red-600" />
+              <span className="font-medium">{errorMessage}</span>
             </div>
           )}
 
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-slate-300">
+              <label className="block text-sm font-semibold text-slate-700 mb-1">
                 Email Address
               </label>
-              <div className="mt-1 relative rounded-md shadow-sm">
+              <div className="mt-1 relative rounded-lg shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-slate-500" />
+                  <Mail className="h-5 w-5 text-slate-400" />
                 </div>
                 <input
                   type="email"
-                  className="bg-slate-950 border border-slate-800 text-slate-100 block w-full pl-10 pr-3 py-2.5 rounded-md focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-600"
+                  className="bg-slate-50 border border-slate-200 text-slate-900 block w-full pl-10 pr-3 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                   placeholder="name@domain.com"
                   disabled={loading}
                   {...register('email', { 
@@ -90,7 +90,7 @@ const Login = () => {
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-xs text-rose-400 flex items-center gap-1">
+                <p className="mt-1.5 text-xs text-red-600 font-medium">
                   {errors.email.message}
                 </p>
               )}
@@ -98,16 +98,16 @@ const Login = () => {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-slate-300">
+              <label className="block text-sm font-semibold text-slate-700 mb-1">
                 Password
               </label>
-              <div className="mt-1 relative rounded-md shadow-sm">
+              <div className="mt-1 relative rounded-lg shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-500" />
+                  <Lock className="h-5 w-5 text-slate-400" />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  className="bg-slate-950 border border-slate-800 text-slate-100 block w-full pl-10 pr-10 py-2.5 rounded-md focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm placeholder-slate-600"
+                  className="bg-slate-50 border border-slate-200 text-slate-900 block w-full pl-10 pr-10 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                   placeholder="••••••••"
                   disabled={loading}
                   {...register('password', { required: 'Password is required' })}
@@ -115,13 +115,13 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-xs text-rose-400 flex items-center gap-1">
+                <p className="mt-1.5 text-xs text-red-600 font-medium">
                   {errors.password.message}
                 </p>
               )}
@@ -132,7 +132,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-md text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-violet-600/10 hover:shadow-violet-600/20 transition-all"
+                className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-md text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-blue-600/10 hover:shadow-blue-600/20 transition-all cursor-pointer"
               >
                 {loading ? (
                   <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>

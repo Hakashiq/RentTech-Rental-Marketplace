@@ -18,9 +18,9 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[x]` Unit test security filters and auth controllers
 
 ## 3. User Management
-- `[ ]` Implement Profile Retrieval (`GET /api/v1/users/me`) (Basic GET /users/me complete)
+- `[x]` Implement Profile Retrieval (Basic GET /users/me complete)
 - `[ ]` Implement Profile Updates (`PUT /api/v1/users/me`)
-- `[ ]` Implement Role Gating logic (Verified check)
+- `[x]` Implement Role Gating logic (Verified check)
 
 ## 4. Equipment Management
 - `[x]` Implement Category mapping and fields

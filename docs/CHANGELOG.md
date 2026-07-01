@@ -4,6 +4,20 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.8.0] — 2026-07-01
+
+### Added
+-   **React Frontend Integration**: Fully implemented a modern React application with Vite, React Router, Axios, Tailwind CSS v4, React Hook Form, and Lucide Icons.
+-   **Client API & Auth Context**: Integrated `AuthContext` to manage token retrieval, auto-profile loading (`GET /users/me`), and automatic JWT header injection interceptors.
+-   **Protected Gated Routing**: Configured private route guards blocking guests from dashboards/listings, and role-based guards protecting the Admin Console.
+-   **KYC Submission & Status Indicators**: Integrated Aadhaar/PAN/Passport document forms, secure file uploads, and a dynamic banner warning users if KYC is missing, pending, or rejected.
+-   **Admin Verification Console**: Created reviews interface for pending requests. Previews secure front, back, and selfie files using Axios blob-to-object URLs, with approvals and rejection reason forms.
+-   **Equipment Listings CRUD**: Added creation, updates, and soft-delete listings interfaces, supporting sequential multi-file image uploads.
+-   **Booking Date Calculators & Overlap Conflicts**: Integrated start/end date selectors with dynamic price calculators. Implemented friendly modal alerts for booking conflicts (409 Conflict) and security redirects.
+-   **Responsive Design**: Implemented fluid layouts with desktop lists, responsive grid cards, and mobile sidebar navigation drawer menus.
+
+---
+
 ## [1.7.0] — 2026-06-29
 
 ### Added

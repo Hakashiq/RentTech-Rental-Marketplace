@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import KYCAlertBanner from '../components/KYCAlertBanner';
-import { Camera, Calendar, User, ShieldCheck, ArrowRight, ListCollapse, Plus, Clock } from 'lucide-react';
+import StarRating from '../components/StarRating';
+import ReviewCard from '../components/ReviewCard';
+import { Camera, Calendar, User, ShieldCheck, ArrowRight, ListCollapse, Plus, Clock, MessageSquare } from 'lucide-react';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -13,36 +15,40 @@ const Dashboard = () => {
     myBookingsCount: 0,
     incomingRequestsCount: 0
   });
+  const [myReviews, setMyReviews] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchDashboardStats = async () => {
+    const fetchDashboardStatsAndReviews = async () => {
       setLoading(true);
       try {
-        const [eqRes, bkRes, reqRes] = await Promise.all([
+        const [eqRes, bkRes, reqRes, revRes] = await Promise.all([
           client.get('/equipment/my'),
           client.get('/bookings/my'),
-          client.get('/bookings/owner')
+          client.get('/bookings/owner'),
+          client.get(`/reviews/user/${user.id}`)
         ]);
 
         const myEquipment = eqRes.data?.data || [];
         const myBookings = bkRes.data?.data || [];
         const incomingRequests = reqRes.data?.data || [];
+        const userReviews = revRes.data?.data || [];
 
         setStats({
           myEquipmentCount: myEquipment.length,
           myBookingsCount: myBookings.length,
           incomingRequestsCount: incomingRequests.filter(r => r.bookingStatus === 'PENDING').length
         });
+        setMyReviews(userReviews);
       } catch (err) {
-        console.error('Failed to load dashboard metrics:', err);
+        console.error('Failed to load dashboard metrics and reviews:', err);
       } finally {
         setLoading(false);
       }
     };
 
     if (user && user.role !== 'ROLE_ADMIN') {
-      fetchDashboardStats();
+      fetchDashboardStatsAndReviews();
     } else {
       setLoading(false);
     }
@@ -78,10 +84,18 @@ const Dashboard = () => {
       <KYCAlertBanner />
 
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 p-6 md:p-8 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-stitch-sm">
-        <div>
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 p-6 md:p-8 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-stitch-sm">
+        <div className="space-y-2">
           <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Hello, {user.fullName}!</h2>
           <p className="text-sm text-slate-500 mt-1">Welcome back to your RentTech dashboard. Manage your gear and bookings here.</p>
+          
+          {/* User profile average rating and review count */}
+          <div className="flex items-center space-x-2 pt-1">
+            <span className="text-xs text-slate-450 font-bold uppercase tracking-wide">Your Reputation:</span>
+            <StarRating rating={Math.round(user.averageRating)} starSize={14} />
+            <span className="text-xs font-extrabold text-slate-800">{user.averageRating.toFixed(1)}</span>
+            <span className="text-xs text-slate-455">({user.totalReviews} reviews received)</span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Link to="/equipment/create" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 transition-all flex items-center gap-1.5 cursor-pointer">
@@ -137,32 +151,52 @@ const Dashboard = () => {
 
       </div>
 
-      {/* Quick Action Navigation Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+      {/* Profile Reviews Section conforming to Stitch */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
         
-        {/* Card 1: Explore Equipment */}
-        <div className="bg-white border border-slate-200 p-6 rounded-xl flex flex-col justify-between space-y-4 shadow-stitch-sm">
-          <div className="space-y-2">
-            <h3 className="text-lg font-bold text-slate-800">Rent Gear from Others</h3>
-            <p className="text-sm text-slate-500 leading-relaxed">Browse and search the local catalog for premium lenses, cameras, lighting setups, or drone gear.</p>
-          </div>
-          <Link to="/" className="bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold py-2.5 rounded-lg text-sm text-center border border-slate-200 block transition-all">
-            Browse Catalog
-          </Link>
+        {/* Left Side: User profile recent feedback list */}
+        <div className="md:col-span-2 space-y-4">
+          <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <MessageSquare className="h-5 w-5 text-blue-600" /> Reviews Left For You ({myReviews.length})
+          </h3>
+          
+          {myReviews.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400 text-sm font-semibold shadow-stitch-sm">
+              You haven't received any review feedback from other users yet.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {myReviews.map((rev) => (
+                <ReviewCard key={rev.id} review={rev} />
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Card 2: Identity Verification */}
-        <div className="bg-white border border-slate-200 p-6 rounded-xl flex flex-col justify-between space-y-4 shadow-stitch-sm">
-          <div className="space-y-2">
-            <h3 className="text-lg font-bold text-slate-800">Identity Verification</h3>
-            <p className="text-sm text-slate-500 leading-relaxed">Submit government IDs and selfie photo files to unlock equipment publication rights.</p>
+        {/* Right Side: Quick navigation links */}
+        <div className="space-y-6">
+          <div className="bg-white border border-slate-200 p-6 rounded-xl space-y-4 shadow-stitch-sm">
+            <h3 className="text-base font-bold text-slate-800">Quick Actions</h3>
+            
+            <div className="space-y-3.5">
+              <Link to="/my-bookings" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">
+                <span>View My Bookings</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/booking-requests" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">
+                <span>View Payout Requests</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/kyc/status" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">
+                <span>Verify KYC Identity</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <Link to="/kyc/status" className="bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold py-2.5 rounded-lg text-sm text-center border border-slate-200 block transition-all">
-            Verify KYC Status
-          </Link>
         </div>
 
       </div>
+
     </div>
   );
 };

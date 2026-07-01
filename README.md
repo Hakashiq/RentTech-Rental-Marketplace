@@ -53,5 +53,7 @@ See **[walkthrough.md](file:///C:/Users/Dell/.gemini/antigravity/brain/5ff984e3-
 3. Login as Admin (`admin@renttech.com` / `admin123`) -> approve User A's Aadhaar card.
 4. Login as User A -> create drone listing & upload images.
 5. Login as User B -> browse catalog -> request rental.
-6. Login as User A -> accept booking request.
-7. Login as User B -> verify status changed to `ACCEPTED`.
+6: Login as User A -> accept booking request.
+7: Login as User B -> complete rental -> leave a 5-star review rating.
+8: Login as User A -> leave a 4-star review for renter -> aggregates automatically recalculate.
+9: Login as Admin -> delete review if inappropriate -> aggregates adjust.

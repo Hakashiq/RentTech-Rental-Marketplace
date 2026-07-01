@@ -39,9 +39,9 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[ ]` Implement Handoff Checklist uploads (check-in/check-out photo links)
 
 ## 7. Reviews & Ratings
-- `[ ]` Implement double-blind review timing check
-- `[ ]` Implement Review Submission endpoint (`POST /api/v1/reviews`)
-- `[ ]` Implement user rating aggregates calculator
+- `[x]` Implement double-blind review timing check
+- `[x]` Implement Review Submission endpoint (`POST /reviews`)
+- `[x]` Implement user rating aggregates calculator
 
 ## 8. Admin Dashboard
 - `[x]` Implement admin roles and access gating (Gated /admin/** paths complete)

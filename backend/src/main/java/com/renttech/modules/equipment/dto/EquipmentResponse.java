@@ -21,13 +21,16 @@ public class EquipmentResponse {
     private Long ownerId;
     private String ownerName;
     private String ownerEmail;
+    private double ownerAverageRating;
+    private int ownerTotalReviews;
 
     public EquipmentResponse() {}
 
     public EquipmentResponse(Long id, String title, String description, String category, String brand, String model,
                              String equipmentCondition, BigDecimal dailyRentalPrice, BigDecimal securityDeposit,
                              String availabilityStatus, String city, String area, LocalDateTime createdAt,
-                             LocalDateTime updatedAt, Long ownerId, String ownerName, String ownerEmail) {
+                             LocalDateTime updatedAt, Long ownerId, String ownerName, String ownerEmail,
+                             double ownerAverageRating, int ownerTotalReviews) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -45,6 +48,8 @@ public class EquipmentResponse {
         this.ownerId = ownerId;
         this.ownerName = ownerName;
         this.ownerEmail = ownerEmail;
+        this.ownerAverageRating = ownerAverageRating;
+        this.ownerTotalReviews = ownerTotalReviews;
     }
 
     public Long getId() {
@@ -183,6 +188,22 @@ public class EquipmentResponse {
         this.ownerEmail = ownerEmail;
     }
 
+    public double getOwnerAverageRating() {
+        return ownerAverageRating;
+    }
+
+    public void setOwnerAverageRating(double ownerAverageRating) {
+        this.ownerAverageRating = ownerAverageRating;
+    }
+
+    public int getOwnerTotalReviews() {
+        return ownerTotalReviews;
+    }
+
+    public void setOwnerTotalReviews(int ownerTotalReviews) {
+        this.ownerTotalReviews = ownerTotalReviews;
+    }
+
     // Builder
     public static EquipmentResponseBuilder builder() {
         return new EquipmentResponseBuilder();
@@ -206,6 +227,8 @@ public class EquipmentResponse {
         private Long ownerId;
         private String ownerName;
         private String ownerEmail;
+        private double ownerAverageRating;
+        private int ownerTotalReviews;
 
         public EquipmentResponseBuilder id(Long id) {
             this.id = id;
@@ -292,10 +315,20 @@ public class EquipmentResponse {
             return this;
         }
 
+        public EquipmentResponseBuilder ownerAverageRating(double ownerAverageRating) {
+            this.ownerAverageRating = ownerAverageRating;
+            return this;
+        }
+
+        public EquipmentResponseBuilder ownerTotalReviews(int ownerTotalReviews) {
+            this.ownerTotalReviews = ownerTotalReviews;
+            return this;
+        }
+
         public EquipmentResponse build() {
             return new EquipmentResponse(id, title, description, category, brand, model, equipmentCondition,
                     dailyRentalPrice, securityDeposit, availabilityStatus, city, area, createdAt, updatedAt,
-                    ownerId, ownerName, ownerEmail);
+                    ownerId, ownerName, ownerEmail, ownerAverageRating, ownerTotalReviews);
         }
     }
 }

@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import client from '../api/client';
-import { Calendar, XOctagon, CheckCircle2, AlertTriangle } from 'lucide-react';
+import ReviewModal from '../components/ReviewModal';
+import { Calendar, XOctagon, CheckCircle2, AlertTriangle, MessageSquare, Check } from 'lucide-react';
 
 const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  // Review Modal state
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [activeBooking, setActiveBooking] = useState(null);
 
   const fetchBookings = async () => {
     setLoading(true);
@@ -31,7 +36,6 @@ const MyBookings = () => {
 
   const handleCancelBooking = async (id) => {
     if (!window.confirm('Are you sure you want to cancel this booking request?')) return;
-    
     try {
       const response = await client.put(`/bookings/${id}/cancel`);
       if (response.data && response.data.success) {
@@ -43,6 +47,31 @@ const MyBookings = () => {
       console.error('Cancellation failed:', err);
       alert(err.response?.data?.message || 'Failed to cancel booking.');
     }
+  };
+
+  const handleCompleteBooking = async (id) => {
+    if (!window.confirm('Mark this rental booking as COMPLETED? This confirms the gear has been returned safely.')) return;
+    try {
+      const response = await client.put(`/bookings/${id}/complete`);
+      if (response.data && response.data.success) {
+        setSuccessMessage(`Booking completed successfully! You can now write a review.`);
+        setTimeout(() => setSuccessMessage(''), 4000);
+        setBookings(bookings.map(bk => bk.id === id ? { ...bk, bookingStatus: 'COMPLETED' } : bk));
+      }
+    } catch (err) {
+      console.error('Completion failed:', err);
+      alert(err.response?.data?.message || 'Failed to complete booking.');
+    }
+  };
+
+  const openReviewForm = (booking) => {
+    setActiveBooking(booking);
+    setIsReviewOpen(true);
+  };
+
+  const handleReviewSubmitted = () => {
+    setSuccessMessage('Review submitted successfully! Thank you.');
+    setTimeout(() => setSuccessMessage(''), 3000);
   };
 
   return (
@@ -88,12 +117,13 @@ const MyBookings = () => {
               
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-450 font-bold tracking-wider uppercase bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                  <span className="text-xs text-slate-455 font-bold tracking-wider uppercase bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                     Booking #{booking.id}
                   </span>
                   <span className={`inline-flex px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wide border ${
                     booking.bookingStatus === 'PENDING' ? 'bg-accent-amber-bg text-accent-amber-text border-accent-amber-border/60' :
                     booking.bookingStatus === 'ACCEPTED' ? 'bg-accent-emerald-bg text-accent-emerald-text border-accent-emerald-border/60' :
+                    booking.bookingStatus === 'COMPLETED' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                     booking.bookingStatus === 'REJECTED' ? 'bg-accent-rose-bg text-accent-rose-text border-accent-rose-border/60' :
                     'bg-slate-100 text-slate-500 border-slate-200'
                   }`}>
@@ -107,7 +137,7 @@ const MyBookings = () => {
                   </Link>
                 </h3>
 
-                <div className="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
+                <div className="text-xs text-slate-505 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
                   <span>Start: <strong className="text-slate-700">{booking.startDate}</strong></span>
                   <span>End: <strong className="text-slate-700">{booking.endDate}</strong></span>
                   <span>Owner: <strong className="text-slate-700">{booking.ownerEmail}</strong></span>
@@ -121,21 +151,51 @@ const MyBookings = () => {
                   <span className="text-xl font-extrabold text-blue-600">₹{booking.totalPrice}</span>
                 </div>
 
-                {booking.bookingStatus === 'PENDING' && (
-                  <button
-                    onClick={() => handleCancelBooking(booking.id)}
-                    className="bg-slate-50 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                    title="Cancel Booking"
-                  >
-                    <XOctagon className="h-4.5 w-4.5" /> <span className="hidden sm:inline">Cancel</span>
-                  </button>
-                )}
+                <div className="flex items-center space-x-2">
+                  {booking.bookingStatus === 'PENDING' && (
+                    <button
+                      onClick={() => handleCancelBooking(booking.id)}
+                      className="bg-slate-55 hover:bg-red-50 text-slate-600 hover:text-red-650 border border-slate-200 hover:border-red-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      title="Cancel Booking"
+                    >
+                      <XOctagon className="h-4.5 w-4.5" /> <span className="hidden sm:inline">Cancel</span>
+                    </button>
+                  )}
+
+                  {booking.bookingStatus === 'ACCEPTED' && (
+                    <button
+                      onClick={() => handleCompleteBooking(booking.id)}
+                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      title="Mark Completed"
+                    >
+                      <Check className="h-4.5 w-4.5" /> <span>Complete Rental</span>
+                    </button>
+                  )}
+
+                  {booking.bookingStatus === 'COMPLETED' && (
+                    <button
+                      onClick={() => openReviewForm(booking)}
+                      className="bg-blue-600 hover:bg-blue-700 text-white p-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                      title="Write Review"
+                    >
+                      <MessageSquare className="h-4.5 w-4.5" /> <span>Leave Review</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
             </div>
           ))}
         </div>
       )}
+
+      {/* Review Modal popup */}
+      <ReviewModal
+        booking={activeBooking}
+        isOpen={isReviewOpen}
+        onClose={() => { setIsReviewOpen(false); setActiveBooking(null); }}
+        onReviewSubmitted={handleReviewSubmitted}
+      />
     </div>
   );
 };

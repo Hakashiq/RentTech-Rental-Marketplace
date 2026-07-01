@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { Calendar, ChevronLeft, ChevronRight, MapPin, ShieldCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
+import StarRating from '../components/StarRating';
+import ReviewCard from '../components/ReviewCard';
+import { Calendar, ChevronLeft, ChevronRight, MapPin, ShieldCheck, CheckCircle2, AlertTriangle, MessageSquare, ImageIcon } from 'lucide-react';
 
 const EquipmentDetails = () => {
   const { id } = useParams();
@@ -10,6 +12,7 @@ const EquipmentDetails = () => {
   const navigate = useNavigate();
 
   const [equipment, setEquipment] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -25,23 +28,30 @@ const EquipmentDetails = () => {
   const [totalPrice, setTotalPrice] = useState(0);
 
   useEffect(() => {
-    const fetchDetails = async () => {
+    const fetchDetailsAndReviews = async () => {
       setLoading(true);
       setError('');
       try {
-        const response = await client.get(`/equipment/${id}`);
-        if (response.data && response.data.success) {
-          setEquipment(response.data.data);
+        const [eqRes, revRes] = await Promise.all([
+          client.get(`/equipment/${id}`),
+          client.get(`/reviews/equipment/${id}`)
+        ]);
+
+        if (eqRes.data && eqRes.data.success) {
+          setEquipment(eqRes.data.data);
+        }
+        if (revRes.data && revRes.data.success) {
+          setReviews(revRes.data.data || []);
         }
       } catch (err) {
-        console.error('Failed to load details:', err);
+        console.error('Failed to load listing details and reviews:', err);
         setError('Could not retrieve equipment details. Listing may have been deleted.');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchDetails();
+    fetchDetailsAndReviews();
   }, [id]);
 
   useEffect(() => {
@@ -121,17 +131,17 @@ const EquipmentDetails = () => {
   return (
     <div className="space-y-6 font-sans">
       {/* Back Button */}
-      <Link to="/" className="text-slate-500 hover:text-slate-900 flex items-center gap-1.5 text-sm font-bold transition-colors">
+      <Link to="/" className="text-slate-505 hover:text-slate-900 flex items-center gap-1.5 text-sm font-bold transition-colors">
         <ChevronLeft className="h-4 w-4" /> Back to Catalog
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {/* Left Side: Images & Detailed Specs */}
+        {/* Left Side: Images & Detailed Specs & Reviews */}
         <div className="lg:col-span-2 space-y-6">
           
           {/* Image Slider */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden p-2.5 shadow-stitch-sm">
+          <div className="bg-white border border-slate-200 rounded-xl p-2.5 shadow-stitch-sm">
             <div className="h-96 md:h-[450px] bg-slate-50 rounded-lg relative overflow-hidden flex items-center justify-center border border-slate-100">
               {hasImages ? (
                 <>
@@ -222,6 +232,27 @@ const EquipmentDetails = () => {
             </div>
           </div>
 
+          {/* Equipment Reviews list */}
+          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-stitch-sm space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <h3 className="font-extrabold text-slate-900 text-lg flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-blue-600" /> Recent Reviews ({reviews.length})
+              </h3>
+            </div>
+
+            {reviews.length === 0 ? (
+              <div className="text-center py-10 text-slate-400 text-sm font-semibold">
+                No reviews submitted for this equipment listing yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {reviews.map((rev) => (
+                  <ReviewCard key={rev.id} review={rev} />
+                ))}
+              </div>
+            )}
+          </div>
+
         </div>
 
         {/* Right Side: Booking Panel & Price Widget */}
@@ -274,7 +305,7 @@ const EquipmentDetails = () => {
 
             <form onSubmit={handleBookingSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Start Date</label>
+                <label className="block text-xs font-bold text-slate-505 uppercase tracking-wide mb-1.5">Start Date</label>
                 <input
                   type="date"
                   value={startDate}
@@ -287,7 +318,7 @@ const EquipmentDetails = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">End Date</label>
+                <label className="block text-xs font-bold text-slate-505 uppercase tracking-wide mb-1.5">End Date</label>
                 <input
                   type="date"
                   value={endDate}
@@ -309,7 +340,7 @@ const EquipmentDetails = () => {
 
               {/* Submit Button */}
               {user?.email === equipment.ownerEmail ? (
-                <div className="bg-slate-100 text-slate-500 border border-slate-200 text-center py-2.5 rounded-lg text-sm font-bold">
+                <div className="bg-slate-100 text-slate-550 border border-slate-200 text-center py-2.5 rounded-lg text-sm font-bold">
                   You own this equipment
                 </div>
               ) : (
@@ -328,16 +359,26 @@ const EquipmentDetails = () => {
             </form>
           </div>
 
-          {/* Owner details card */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-stitch-sm space-y-3">
+          {/* Owner details card with ratings */}
+          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-stitch-sm space-y-4">
             <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Owner Profile</h4>
             <div className="flex items-center space-x-3.5">
               <div className="h-10 w-10 rounded-full bg-blue-50 flex items-center justify-center text-sm font-bold border border-blue-100 text-blue-600">
-                {equipment.ownerFullName.substring(0, 2).toUpperCase()}
+                {equipment.ownerName.substring(0, 2).toUpperCase()}
               </div>
-              <div>
-                <p className="text-sm font-bold text-slate-800">{equipment.ownerFullName}</p>
-                <p className="text-xs text-slate-500 font-semibold">{equipment.ownerEmail}</p>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-800 leading-none">{equipment.ownerName}</p>
+                <p className="text-xs text-slate-500 font-semibold leading-none">{equipment.ownerEmail}</p>
+              </div>
+            </div>
+
+            {/* Owner rating aggregates info */}
+            <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-xs font-semibold">
+              <span className="text-slate-455">Reputation Rating</span>
+              <div className="flex items-center space-x-1.5">
+                <StarRating rating={Math.round(equipment.ownerAverageRating)} starSize={12} />
+                <span className="font-bold text-slate-800">{equipment.ownerAverageRating.toFixed(1)}</span>
+                <span className="text-slate-400 font-normal">({equipment.ownerTotalReviews} reviews)</span>
               </div>
             </div>
           </div>

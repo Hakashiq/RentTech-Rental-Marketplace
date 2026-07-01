@@ -187,4 +187,28 @@ public class BookingService {
                 .map(bookingMapper::toResponse)
                 .collect(Collectors.toList());
     }
+
+    @Transactional
+    public BookingResponse completeBooking(Long id, String email) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Authorization: Only owner or renter can complete
+        if (!booking.getOwner().getEmail().equals(email) && !booking.getRenter().getEmail().equals(email)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to complete this booking");
+        }
+
+        if (booking.getBookingStatus() != BookingStatus.ACCEPTED) {
+            throw new InvalidBookingException("Only accepted bookings can be marked as completed");
+        }
+
+        booking.setBookingStatus(BookingStatus.COMPLETED);
+        
+        // Also make sure we update the equipment status to AVAILABLE so it can be rented again!
+        booking.getEquipment().setAvailabilityStatus(AvailabilityStatus.AVAILABLE);
+        equipmentRepository.save(booking.getEquipment());
+
+        Booking updatedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(updatedBooking);
+    }
 }

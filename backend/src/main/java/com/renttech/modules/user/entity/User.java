@@ -38,9 +38,15 @@ public class User {
     @Column(name = "kyc_verified", nullable = false)
     private boolean kycVerified = false;
 
+    @Column(name = "average_rating", nullable = false)
+    private double averageRating = 0.0;
+
+    @Column(name = "total_reviews", nullable = false)
+    private int totalReviews = 0;
+
     public User() {}
 
-    public User(Long id, String fullName, String email, String password, Role role, LocalDateTime createdAt, LocalDateTime updatedAt, boolean kycVerified) {
+    public User(Long id, String fullName, String email, String password, Role role, LocalDateTime createdAt, LocalDateTime updatedAt, boolean kycVerified, double averageRating, int totalReviews) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
@@ -49,6 +55,8 @@ public class User {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.kycVerified = kycVerified;
+        this.averageRating = averageRating;
+        this.totalReviews = totalReviews;
     }
 
     public Long getId() {
@@ -115,6 +123,22 @@ public class User {
         this.kycVerified = kycVerified;
     }
 
+    public double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public int getTotalReviews() {
+        return totalReviews;
+    }
+
+    public void setTotalReviews(int totalReviews) {
+        this.totalReviews = totalReviews;
+    }
+
     // Standard Builder Pattern
     public static UserBuilder builder() {
         return new UserBuilder();
@@ -129,6 +153,8 @@ public class User {
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
         private boolean kycVerified = false;
+        private double averageRating = 0.0;
+        private int totalReviews = 0;
 
         public UserBuilder id(Long id) {
             this.id = id;
@@ -170,8 +196,18 @@ public class User {
             return this;
         }
 
+        public UserBuilder averageRating(double averageRating) {
+            this.averageRating = averageRating;
+            return this;
+        }
+
+        public UserBuilder totalReviews(int totalReviews) {
+            this.totalReviews = totalReviews;
+            return this;
+        }
+
         public User build() {
-            return new User(id, fullName, email, password, role, createdAt, updatedAt, kycVerified);
+            return new User(id, fullName, email, password, role, createdAt, updatedAt, kycVerified, averageRating, totalReviews);
         }
     }
 }

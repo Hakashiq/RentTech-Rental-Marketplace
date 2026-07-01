@@ -26,6 +26,8 @@ erDiagram
         varchar full_name
         bigint role_id FK
         boolean kyc_verified
+        double average_rating
+        int total_reviews
         timestamp created_at
         timestamp updated_at
     }
@@ -144,3 +146,6 @@ To optimize search query speed (<200ms) and repository updates, we define the fo
     -   `idx_equipment_search`: Composite index on `category`, `city`, and `availability_status` columns, optimizing database search speed.
 3.  **Authentication Index**:
     -   `idx_user_email`: Index on `users.email` to speed up authentication requests.
+4.  **Reviews Lookup Indexes**:
+    -   `idx_review_reviewee`: Index on `reviews.reviewee_id` to speed up profile reputation queries.
+    -   `idx_review_equipment`: Composite index on `reviews.booking_id` and `reviews.reviewer_id` to speed up listings queries and duplicate prevention checks.

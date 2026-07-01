@@ -5,14 +5,18 @@ public class UserResponse {
     private String fullName;
     private String email;
     private String role;
+    private double averageRating;
+    private int totalReviews;
 
     public UserResponse() {}
 
-    public UserResponse(Long id, String fullName, String email, String role) {
+    public UserResponse(Long id, String fullName, String email, String role, double averageRating, int totalReviews) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
         this.role = role;
+        this.averageRating = averageRating;
+        this.totalReviews = totalReviews;
     }
 
     public Long getId() {
@@ -47,6 +51,22 @@ public class UserResponse {
         this.role = role;
     }
 
+    public double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public int getTotalReviews() {
+        return totalReviews;
+    }
+
+    public void setTotalReviews(int totalReviews) {
+        this.totalReviews = totalReviews;
+    }
+
     // Standard Builder Pattern
     public static UserResponseBuilder builder() {
         return new UserResponseBuilder();
@@ -57,6 +77,8 @@ public class UserResponse {
         private String fullName;
         private String email;
         private String role;
+        private double averageRating;
+        private int totalReviews;
 
         public UserResponseBuilder id(Long id) {
             this.id = id;
@@ -78,8 +100,18 @@ public class UserResponse {
             return this;
         }
 
+        public UserResponseBuilder averageRating(double averageRating) {
+            this.averageRating = averageRating;
+            return this;
+        }
+
+        public UserResponseBuilder totalReviews(int totalReviews) {
+            this.totalReviews = totalReviews;
+            return this;
+        }
+
         public UserResponse build() {
-            return new UserResponse(id, fullName, email, role);
+            return new UserResponse(id, fullName, email, role, averageRating, totalReviews);
         }
     }
 }

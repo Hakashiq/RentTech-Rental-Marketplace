@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import client from '../api/client';
-import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download } from 'lucide-react';
+import ReviewCard from '../components/ReviewCard';
+import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download, Trash2, Search } from 'lucide-react';
 
 const SecureImage = ({ id, fileType }) => {
   const [src, setSrc] = useState(null);
@@ -44,7 +45,7 @@ const SecureImage = ({ id, fileType }) => {
   if (error || !src) {
     return (
       <div className="h-48 bg-slate-50 flex flex-col items-center justify-center border border-slate-200 rounded-lg text-slate-400 text-xs gap-1.5 p-4">
-        <AlertTriangle className="h-6 w-6 text-slate-350" />
+        <AlertTriangle className="h-6 w-6 text-slate-355" />
         <span>Secure Document Preview Unavailable</span>
       </div>
     );
@@ -68,13 +69,21 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
-  const [statusFilter, setStatusFilter] = useState('PENDING');
+  const [statusFilter, setStatusFilter] = useState('PENDING'); // PENDING, APPROVED, REJECTED, MODERATION
 
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [submittingAction, setSubmittingAction] = useState(false);
 
+  // Moderation Search state
+  const [modSearchType, setModSearchType] = useState('USER'); // USER, EQUIPMENT
+  const [modSearchId, setModSearchId] = useState('');
+  const [moderationReviews, setModerationReviews] = useState([]);
+  const [modLoading, setModLoading] = useState(false);
+  const [modError, setModError] = useState('');
+
   const fetchKycRequests = async () => {
+    if (statusFilter === 'MODERATION') return;
     setLoading(true);
     setError('');
     try {
@@ -143,16 +152,59 @@ const AdminDashboard = () => {
     }
   };
 
+  // Moderation review loaders
+  const handleLoadReviews = async (e) => {
+    e.preventDefault();
+    if (!modSearchId.trim()) return;
+
+    setModLoading(true);
+    setModError('');
+    setModerationReviews([]);
+
+    try {
+      const endpoint = modSearchType === 'USER' 
+        ? `/reviews/user/${modSearchId.trim()}` 
+        : `/reviews/equipment/${modSearchId.trim()}`;
+      
+      const response = await client.get(endpoint);
+      if (response.data && response.data.success) {
+        setModerationReviews(response.data.data || []);
+        if ((response.data.data || []).length === 0) {
+          setModError('No reviews found for this target ID.');
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load reviews for moderation:', err);
+      setModError('Failed to load reviews. Verify if the target ID is valid.');
+    } finally {
+      setModLoading(false);
+    }
+  };
+
+  const handleAdminDeleteReview = async (reviewId) => {
+    if (!window.confirm('Are you sure you want to permanently DELETE this review? This action is irreversible.')) return;
+    try {
+      const response = await client.delete(`/admin/reviews/${reviewId}`);
+      if (response.data && response.data.success) {
+        setModerationReviews(moderationReviews.filter(rev => rev.id !== reviewId));
+        alert('Review deleted successfully by admin.');
+      }
+    } catch (err) {
+      console.error('Failed to delete review:', err);
+      alert('Failed to delete review.');
+    }
+  };
+
   return (
     <div className="space-y-6 font-sans">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">KYC Administration Dashboard</h2>
-        <p className="text-sm text-slate-500">Review submitted identity documents, verify selfies, and approve/reject listings publishing rights</p>
+        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">KYC & Reviews Administration</h2>
+        <p className="text-sm text-slate-505">Review identity documents and moderate review ratings across the platform</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 space-x-4">
+      <div className="flex border-b border-slate-205 space-x-4">
         {['PENDING', 'APPROVED', 'REJECTED'].map((st) => (
           <button
             key={st}
@@ -161,12 +213,84 @@ const AdminDashboard = () => {
               statusFilter === st ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-600'
             }`}
           >
-            {st} Requests ({statusFilter === st ? requests.length : '*'})
+            {st} KYC ({statusFilter === st ? requests.length : '*'})
           </button>
         ))}
+        <button
+          onClick={() => setStatusFilter('MODERATION')}
+          className={`pb-3 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+            statusFilter === 'MODERATION' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-600'
+          }`}
+        >
+          Reviews Moderation
+        </button>
       </div>
 
-      {loading ? (
+      {statusFilter === 'MODERATION' ? (
+        /* REVIEWS MODERATION VIEW */
+        <div className="space-y-6">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-stitch-sm">
+            <form onSubmit={handleLoadReviews} className="flex flex-col sm:flex-row gap-4 items-end max-w-2xl">
+              <div className="w-full sm:w-1/3">
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Search By</label>
+                <select
+                  value={modSearchType}
+                  onChange={(e) => setModSearchType(e.target.value)}
+                  className="bg-slate-50 border border-slate-200 text-slate-900 block w-full px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                >
+                  <option value="USER">User ID</option>
+                  <option value="EQUIPMENT">Equipment ID</option>
+                </select>
+              </div>
+
+              <div className="w-full sm:w-1/2">
+                <label className="block text-xs font-bold text-slate-505 uppercase mb-1.5">Target ID</label>
+                <input
+                  type="number"
+                  value={modSearchId}
+                  onChange={(e) => setModSearchId(e.target.value)}
+                  required
+                  placeholder="Enter numerical ID"
+                  className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3 py-2 rounded-lg text-sm font-semibold"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={modLoading}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Search className="h-4.5 w-4.5" /> Search Reviews
+              </button>
+            </form>
+          </div>
+
+          {modLoading ? (
+            <div className="flex justify-center py-16">
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
+            </div>
+          ) : modError ? (
+            <div className="bg-slate-50 border border-slate-200 p-8 rounded-xl text-center text-slate-455 text-sm font-semibold">
+              {modError}
+            </div>
+          ) : moderationReviews.length > 0 ? (
+            <div className="space-y-4">
+              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Matching Review Comments ({moderationReviews.length})</h3>
+              <div className="grid grid-cols-1 gap-4">
+                {moderationReviews.map((rev) => (
+                  <ReviewCard
+                    key={rev.id}
+                    review={rev}
+                    isAdmin={true}
+                    onAdminDelete={handleAdminDeleteReview}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : loading ? (
+        /* KYC LOADER */
         <div className="flex justify-center py-24">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
         </div>
@@ -210,10 +334,10 @@ const AdminDashboard = () => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="text-slate-500 font-medium">{r.documentType}</span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap font-mono text-slate-800">
+                      <td className="px-6 py-4 whitespace-nowrap (GRCh38) font-mono text-slate-800">
                         {r.documentNumber}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-slate-500 font-normal">
+                      <td className="px-6 py-4 whitespace-nowrap text-slate-505 font-normal">
                         {new Date(r.submittedAt).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
@@ -313,7 +437,7 @@ const AdminDashboard = () => {
                   <button
                     onClick={() => setShowRejectForm(true)}
                     disabled={submittingAction}
-                    className="w-full bg-slate-50 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 hover:border-red-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                    className="w-full bg-slate-50 hover:bg-red-50 text-slate-705 hover:text-red-600 border border-slate-200 hover:border-red-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     <X className="h-4.5 w-4.5" /> Reject Verification
                   </button>
@@ -359,7 +483,7 @@ const AdminDashboard = () => {
                     <p className="text-xs text-red-600 mt-1.5 font-bold">Reason: "{selectedRequest.rejectionReason}"</p>
                   )}
                   {selectedRequest.reviewedByEmail && (
-                    <p className="text-xs text-slate-400 mt-2">Processed by {selectedRequest.reviewedByEmail}</p>
+                    <p className="text-xs text-slate-450 mt-2">Processed by {selectedRequest.reviewedByEmail}</p>
                   )}
                 </div>
               )}

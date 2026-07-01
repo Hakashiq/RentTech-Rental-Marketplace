@@ -26,6 +26,8 @@ public class UserService {
                 .fullName(user.getFullName())
                 .email(user.getEmail())
                 .role(user.getRole().getName())
+                .averageRating(user.getAverageRating())
+                .totalReviews(user.getTotalReviews())
                 .build();
     }
 }

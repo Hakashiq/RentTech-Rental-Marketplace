@@ -63,6 +63,8 @@ public class EquipmentMapper {
                 .ownerId(entity.getOwner().getId())
                 .ownerName(entity.getOwner().getFullName())
                 .ownerEmail(entity.getOwner().getEmail())
+                .ownerAverageRating(entity.getOwner().getAverageRating())
+                .ownerTotalReviews(entity.getOwner().getTotalReviews())
                 .build();
     }
 }

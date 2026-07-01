@@ -85,4 +85,13 @@ public class BookingController {
         BookingResponse response = bookingService.cancelBooking(id, email);
         return ResponseEntity.ok(ApiResponse.success("Booking request cancelled successfully", response));
     }
+
+    @PutMapping("/{id}/complete")
+    public ResponseEntity<ApiResponse<BookingResponse>> completeBooking(
+            @PathVariable Long id,
+            @AuthenticationPrincipal String email) {
+        
+        BookingResponse response = bookingService.completeBooking(id, email);
+        return ResponseEntity.ok(ApiResponse.success("Booking completed successfully", response));
+    }
 }

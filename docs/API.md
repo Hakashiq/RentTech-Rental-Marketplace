@@ -187,8 +187,44 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
     }
     ```
 
-### 2.7 Reviews & Ratings
-*   `POST /reviews` : Submit post-rental review.
+### 2.7 Reviews & Ratings & booking completion
+*   `POST /reviews` : Submit post-rental review (Auth required).
+*   `GET /reviews/user/{id}` : Retrieve reviews left for a user (Public).
+*   `GET /reviews/equipment/{equipmentId}` : Retrieve reviews left for an equipment (Public).
+*   `DELETE /admin/reviews/{id}` : Delete an inappropriate review (Admin only).
+*   `PUT /bookings/{id}/complete` : Transition booking from ACCEPTED to COMPLETED status (Auth required).
+
+#### [POST] `/reviews` (Example Payload)
+-   **Request**:
+    ```json
+    {
+      "bookingId": 5,
+      "rating": 5,
+      "comment": "Outstanding drone and excellent customer support by owner!"
+    }
+    ```
+-   **Response (201 Created)**:
+    ```json
+    {
+      "success": true,
+      "message": "Review submitted successfully",
+      "data": {
+        "id": 1,
+        "bookingId": 5,
+        "equipmentId": 8,
+        "equipmentTitle": "Test Review Drone",
+        "reviewerId": 9,
+        "reviewerName": "Renter Demo",
+        "reviewerEmail": "renter@demo.com",
+        "revieweeId": 10,
+        "revieweeName": "Owner Demo",
+        "revieweeEmail": "owner@demo.com",
+        "rating": 5,
+        "comment": "Outstanding drone and excellent customer support by owner!",
+        "createdAt": "2026-07-01T14:41:15"
+      }
+    }
+    ```
 
 ### 2.8 Admin KYC Document Submissions
 *   `POST /kyc/submit` : Upload identity documents and selfies (Auth required, returns PENDING status).

@@ -4,6 +4,20 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.9.0] — 2026-07-01
+
+### Added
+-   **Reviews & Ratings Module**: Implemented a complete peer-to-peer review subsystem where users can evaluate each other after completing bookings.
+-   **REST API Endpoints**: Exposed `/reviews` (POST), `/reviews/user/{id}` (GET), `/reviews/equipment/{equipmentId}` (GET), and `/admin/reviews/{id}` (DELETE).
+-   **Booking Completion Transition**: Added `PUT /bookings/{id}/complete` to transition bookings to `COMPLETED` and release equipment availability.
+-   **Automated Aggregate Recalculation**: Automatically updates user average rating and review counts on review creation and admin deletion.
+-   **Star Rating Component**: Developed a reusable `StarRating` element supporting display and interactive modes.
+-   **Reviews Frontend Interfaces**: Integrated review lists into equipment details and profile dashboard pages. Developed a booking-triggered feedback modal.
+-   **Admin Moderation tab**: Enabled administrators to look up reviews by user/equipment ID and delete inappropriate comments.
+-   **PO Learning Companion**: Added simple concept guide `docs/learning/Reviews_Simple_Explanation.md`.
+
+---
+
 ## [1.8.0] — 2026-07-01
 
 ### Added

@@ -43,6 +43,12 @@ public class Booking {
     @Column(name = "booking_status", nullable = false)
     private BookingStatus bookingStatus;
 
+    @Column(name = "check_in_photo_path")
+    private String checkInPhotoPath;
+
+    @Column(name = "check_out_photo_path")
+    private String checkOutPhotoPath;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -54,7 +60,8 @@ public class Booking {
     public Booking() {}
 
     public Booking(Long id, Equipment equipment, User renter, User owner, LocalDate startDate, LocalDate endDate,
-                   BigDecimal totalPrice, BookingStatus bookingStatus, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                   BigDecimal totalPrice, BookingStatus bookingStatus, String checkInPhotoPath, String checkOutPhotoPath,
+                   LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.equipment = equipment;
         this.renter = renter;
@@ -63,6 +70,8 @@ public class Booking {
         this.endDate = endDate;
         this.totalPrice = totalPrice;
         this.bookingStatus = bookingStatus;
+        this.checkInPhotoPath = checkInPhotoPath;
+        this.checkOutPhotoPath = checkOutPhotoPath;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -147,6 +156,22 @@ public class Booking {
         this.updatedAt = updatedAt;
     }
 
+    public String getCheckInPhotoPath() {
+        return checkInPhotoPath;
+    }
+
+    public void setCheckInPhotoPath(String checkInPhotoPath) {
+        this.checkInPhotoPath = checkInPhotoPath;
+    }
+
+    public String getCheckOutPhotoPath() {
+        return checkOutPhotoPath;
+    }
+
+    public void setCheckOutPhotoPath(String checkOutPhotoPath) {
+        this.checkOutPhotoPath = checkOutPhotoPath;
+    }
+
     // Builder
     public static BookingBuilder builder() {
         return new BookingBuilder();
@@ -161,6 +186,8 @@ public class Booking {
         private LocalDate endDate;
         private BigDecimal totalPrice;
         private BookingStatus bookingStatus;
+        private String checkInPhotoPath;
+        private String checkOutPhotoPath;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
 
@@ -204,6 +231,16 @@ public class Booking {
             return this;
         }
 
+        public BookingBuilder checkInPhotoPath(String checkInPhotoPath) {
+            this.checkInPhotoPath = checkInPhotoPath;
+            return this;
+        }
+
+        public BookingBuilder checkOutPhotoPath(String checkOutPhotoPath) {
+            this.checkOutPhotoPath = checkOutPhotoPath;
+            return this;
+        }
+
         public BookingBuilder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
@@ -215,7 +252,7 @@ public class Booking {
         }
 
         public Booking build() {
-            return new Booking(id, equipment, renter, owner, startDate, endDate, totalPrice, bookingStatus, createdAt, updatedAt);
+            return new Booking(id, equipment, renter, owner, startDate, endDate, totalPrice, bookingStatus, checkInPhotoPath, checkOutPhotoPath, createdAt, updatedAt);
         }
     }
 }

@@ -18,6 +18,8 @@ public class BookingResponse {
     private LocalDate endDate;
     private BigDecimal totalPrice;
     private String bookingStatus;
+    private String checkInPhotoPath;
+    private String checkOutPhotoPath;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -25,8 +27,8 @@ public class BookingResponse {
 
     public BookingResponse(Long id, Long equipmentId, String equipmentTitle, Long renterId, String renterEmail,
                            String renterName, Long ownerId, String ownerEmail, String ownerName, LocalDate startDate,
-                           LocalDate endDate, BigDecimal totalPrice, String bookingStatus, LocalDateTime createdAt,
-                           LocalDateTime updatedAt) {
+                           LocalDate endDate, BigDecimal totalPrice, String bookingStatus, String checkInPhotoPath,
+                           String checkOutPhotoPath, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.equipmentId = equipmentId;
         this.equipmentTitle = equipmentTitle;
@@ -40,6 +42,8 @@ public class BookingResponse {
         this.endDate = endDate;
         this.totalPrice = totalPrice;
         this.bookingStatus = bookingStatus;
+        this.checkInPhotoPath = checkInPhotoPath;
+        this.checkOutPhotoPath = checkOutPhotoPath;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -164,6 +168,22 @@ public class BookingResponse {
         this.updatedAt = updatedAt;
     }
 
+    public String getCheckInPhotoPath() {
+        return checkInPhotoPath;
+    }
+
+    public void setCheckInPhotoPath(String checkInPhotoPath) {
+        this.checkInPhotoPath = checkInPhotoPath;
+    }
+
+    public String getCheckOutPhotoPath() {
+        return checkOutPhotoPath;
+    }
+
+    public void setCheckOutPhotoPath(String checkOutPhotoPath) {
+        this.checkOutPhotoPath = checkOutPhotoPath;
+    }
+
     // Builder
     public static BookingResponseBuilder builder() {
         return new BookingResponseBuilder();
@@ -183,6 +203,8 @@ public class BookingResponse {
         private LocalDate endDate;
         private BigDecimal totalPrice;
         private String bookingStatus;
+        private String checkInPhotoPath;
+        private String checkOutPhotoPath;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
 
@@ -251,6 +273,16 @@ public class BookingResponse {
             return this;
         }
 
+        public BookingResponseBuilder checkInPhotoPath(String checkInPhotoPath) {
+            this.checkInPhotoPath = checkInPhotoPath;
+            return this;
+        }
+
+        public BookingResponseBuilder checkOutPhotoPath(String checkOutPhotoPath) {
+            this.checkOutPhotoPath = checkOutPhotoPath;
+            return this;
+        }
+
         public BookingResponseBuilder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
@@ -263,7 +295,8 @@ public class BookingResponse {
 
         public BookingResponse build() {
             return new BookingResponse(id, equipmentId, equipmentTitle, renterId, renterEmail, renterName,
-                    ownerId, ownerEmail, ownerName, startDate, endDate, totalPrice, bookingStatus, createdAt, updatedAt);
+                    ownerId, ownerEmail, ownerName, startDate, endDate, totalPrice, bookingStatus,
+                    checkInPhotoPath, checkOutPhotoPath, createdAt, updatedAt);
         }
     }
 }

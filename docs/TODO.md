@@ -19,7 +19,7 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 
 ## 3. User Management
 - `[x]` Implement Profile Retrieval (Basic GET /users/me complete)
-- `[ ]` Implement Profile Updates (`PUT /api/v1/users/me`)
+- `[x]` Implement Profile Updates (`PUT /users/me`)
 - `[x]` Implement Role Gating logic (Verified check)
 
 ## 4. Equipment Management
@@ -36,7 +36,7 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[x]` Implement booking date validation use case (prevent overlaps)
 - `[x]` Implement Booking Request endpoint (`POST /bookings`)
 - `[x]` Implement Status endpoints (Accept/Reject/Cancel)
-- `[ ]` Implement Handoff Checklist uploads (check-in/check-out photo links)
+- `[x]` Implement Handoff Checklist uploads (check-in/check-out photo links)
 
 ## 7. Reviews & Ratings
 - `[x]` Implement double-blind review timing check

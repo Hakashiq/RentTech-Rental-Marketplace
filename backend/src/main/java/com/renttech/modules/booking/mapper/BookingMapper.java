@@ -26,6 +26,8 @@ public class BookingMapper {
                 .endDate(entity.getEndDate())
                 .totalPrice(entity.getTotalPrice())
                 .bookingStatus(entity.getBookingStatus().name())
+                .checkInPhotoPath(entity.getCheckInPhotoPath())
+                .checkOutPhotoPath(entity.getCheckOutPhotoPath())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();

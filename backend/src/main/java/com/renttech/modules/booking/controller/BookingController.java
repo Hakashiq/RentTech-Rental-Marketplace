@@ -94,4 +94,22 @@ public class BookingController {
         BookingResponse response = bookingService.completeBooking(id, email);
         return ResponseEntity.ok(ApiResponse.success("Booking completed successfully", response));
     }
+
+    @PostMapping("/{id}/check-in")
+    public ResponseEntity<ApiResponse<BookingResponse>> uploadCheckInPhoto(
+            @PathVariable Long id,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            @AuthenticationPrincipal String email) {
+        BookingResponse response = bookingService.uploadCheckInPhoto(id, file, email);
+        return ResponseEntity.ok(ApiResponse.success("Check-in photo uploaded successfully", response));
+    }
+
+    @PostMapping("/{id}/check-out")
+    public ResponseEntity<ApiResponse<BookingResponse>> uploadCheckOutPhoto(
+            @PathVariable Long id,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            @AuthenticationPrincipal String email) {
+        BookingResponse response = bookingService.uploadCheckOutPhoto(id, file, email);
+        return ResponseEntity.ok(ApiResponse.success("Check-out photo uploaded successfully", response));
+    }
 }

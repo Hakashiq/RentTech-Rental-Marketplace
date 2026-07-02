@@ -23,6 +23,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.renttech.modules.equipment.service.StorageService;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,15 +40,17 @@ public class BookingService {
     private final UserRepository userRepository;
     private final BookingMapper bookingMapper;
     private final NotificationService notificationService;
+    private final StorageService storageService;
 
     public BookingService(BookingRepository bookingRepository, EquipmentRepository equipmentRepository,
                           UserRepository userRepository, BookingMapper bookingMapper,
-                          NotificationService notificationService) {
+                          NotificationService notificationService, StorageService storageService) {
         this.bookingRepository = bookingRepository;
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
         this.bookingMapper = bookingMapper;
         this.notificationService = notificationService;
+        this.storageService = storageService;
     }
 
     @Transactional
@@ -262,5 +268,65 @@ public class BookingService {
 
         Booking updatedBooking = bookingRepository.save(booking);
         return bookingMapper.toResponse(updatedBooking);
+    }
+
+    @Transactional
+    public BookingResponse uploadCheckInPhoto(Long id, MultipartFile file, String email) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Authorization: Only owner or renter can upload
+        if (!booking.getOwner().getEmail().equals(email) && !booking.getRenter().getEmail().equals(email)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to upload files for this booking");
+        }
+
+        // Must be CONFIRMED status to do handoff check-in
+        if (booking.getBookingStatus() != BookingStatus.CONFIRMED && booking.getBookingStatus() != BookingStatus.COMPLETED) {
+            throw new InvalidBookingException("Check-in photo can only be uploaded for confirmed/paid bookings");
+        }
+
+        try {
+            String subDirectory = "bookings/" + id + "/check-in";
+            String uniqueFileName = storageService.storeFile(file, subDirectory);
+            String filePath = "uploads/" + subDirectory + "/" + uniqueFileName;
+            
+            booking.setCheckInPhotoPath(filePath);
+            Booking saved = bookingRepository.save(booking);
+            
+            logger.info("Check-in photo uploaded for booking ID {} by user {}", id, email);
+            return bookingMapper.toResponse(saved);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to save check-in photo: " + e.getMessage(), e);
+        }
+    }
+
+    @Transactional
+    public BookingResponse uploadCheckOutPhoto(Long id, MultipartFile file, String email) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking details not found with ID: " + id));
+
+        // Authorization: Only owner or renter can upload
+        if (!booking.getOwner().getEmail().equals(email) && !booking.getRenter().getEmail().equals(email)) {
+            throw new UnauthorizedBookingAccessException("You do not have permission to upload files for this booking");
+        }
+
+        // Must be CONFIRMED status to do handoff check-out
+        if (booking.getBookingStatus() != BookingStatus.CONFIRMED && booking.getBookingStatus() != BookingStatus.COMPLETED) {
+            throw new InvalidBookingException("Check-out photo can only be uploaded for confirmed/paid bookings");
+        }
+
+        try {
+            String subDirectory = "bookings/" + id + "/check-out";
+            String uniqueFileName = storageService.storeFile(file, subDirectory);
+            String filePath = "uploads/" + subDirectory + "/" + uniqueFileName;
+            
+            booking.setCheckOutPhotoPath(filePath);
+            Booking saved = bookingRepository.save(booking);
+            
+            logger.info("Check-out photo uploaded for booking ID {} by user {}", id, email);
+            return bookingMapper.toResponse(saved);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to save check-out photo: " + e.getMessage(), e);
+        }
     }
 }

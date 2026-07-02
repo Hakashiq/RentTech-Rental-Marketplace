@@ -243,3 +243,12 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 *   `PUT /notifications/read-all` : Mark all caller notifications as read (Auth required).
 *   `DELETE /notifications/{id}` : Permanently delete a notification (Auth required, ownership verified).
 *   `POST /admin/notifications/system` : Broadcast a system notification to all users (Admin only).
+
+### 2.10 Mock Payments & Deposits
+*   `POST /payments` : Initiate a payment transaction (Auth required, only renter can trigger).
+*   `GET /payments/{id}` : Retrieve payment transaction details (Auth required, owner/renter/admin permitted).
+*   `GET /payments/my` : Compile logged-in renter's transaction history logs (Auth required).
+*   `POST /payments/{id}/retry?simulateStatus={SUCCESS/FAILED}` : Retry a FAILED transaction (Auth required, only renter permitted).
+*   `POST /payments/{id}/refund-deposit` : Refund security deposit (Admin only, allowed only after booking status is COMPLETED).
+*   `GET /payments/invoice/{bookingId}` : Generate tax invoice billing parameters (Auth required, owner/renter permitted).
+*   `GET /admin/payments` : Fetch all system payments logs (Admin only).

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import client from '../api/client';
 import NotificationDrawer from './NotificationDrawer';
-import { Camera, User, LogOut, Shield, Menu, X, CheckSquare, List, Bell } from 'lucide-react';
+import { Camera, User, LogOut, Shield, Menu, X, CheckSquare, List, Bell, CreditCard } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -70,6 +70,9 @@ const Navbar = () => {
                 </Link>
                 <Link to="/my-equipment" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
                   <List className="h-4 w-4" /> My Equipment
+                </Link>
+                <Link to="/payments/my" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <CreditCard className="h-4 w-4" /> Payments
                 </Link>
 
                 {user.role === 'ROLE_ADMIN' && (
@@ -158,6 +161,9 @@ const Navbar = () => {
               </Link>
               <Link to="/my-equipment" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
                 My Equipment
+              </Link>
+              <Link to="/payments/my" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Payments
               </Link>
               {user.role === 'ROLE_ADMIN' && (
                 <Link to="/admin" onClick={() => setIsOpen(false)} className="block text-red-650 hover:bg-red-50 px-3 py-2 rounded-lg text-base font-bold">

@@ -19,6 +19,11 @@ import KYCSubmission from './pages/KYCSubmission';
 import KYCStatus from './pages/KYCStatus';
 import AdminDashboard from './pages/AdminDashboard';
 import NotFound from './pages/NotFound';
+import Checkout from './pages/Checkout';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentFailure from './pages/PaymentFailure';
+import InvoiceView from './pages/InvoiceView';
+import PaymentHistory from './pages/PaymentHistory';
 
 function App() {
   return (
@@ -73,6 +78,31 @@ function App() {
             <Route path="kyc/status" element={
               <ProtectedRoute>
                 <KYCStatus />
+              </ProtectedRoute>
+            } />
+            <Route path="checkout" element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            } />
+            <Route path="payment/success" element={
+              <ProtectedRoute>
+                <PaymentSuccess />
+              </ProtectedRoute>
+            } />
+            <Route path="payment/failure" element={
+              <ProtectedRoute>
+                <PaymentFailure />
+              </ProtectedRoute>
+            } />
+            <Route path="invoice/:bookingId" element={
+              <ProtectedRoute>
+                <InvoiceView />
+              </ProtectedRoute>
+            } />
+            <Route path="payments/my" element={
+              <ProtectedRoute>
+                <PaymentHistory />
               </ProtectedRoute>
             } />
 

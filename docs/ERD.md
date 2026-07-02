@@ -124,6 +124,20 @@ erDiagram
         boolean is_read
         timestamp created_at
     }
+
+    PAYMENT {
+        bigint id PK
+        bigint booking_id FK
+        bigint payer_id FK
+        decimal amount
+        decimal security_deposit
+        varchar payment_status
+        varchar payment_method
+        varchar transaction_reference UK
+        varchar invoice_number UK
+        timestamp created_at
+        timestamp completed_at
+    }
 ```
 
 ---
@@ -152,3 +166,8 @@ To optimize search query speed (<200ms) and repository updates, we define the fo
     -   `idx_review_equipment`: Composite index on `reviews.booking_id` and `reviews.reviewer_id` to speed up listings queries and duplicate prevention checks.
 5.  **Notifications Composite Index**:
     -   `idx_notification_recipient_read_created`: Composite index on `recipient_id`, `is_read`, and `created_at` fields, optimizing unread count checks and newest-first paginated list queries.
+6.  **Payments Lookup Indexes**:
+    -   `idx_payment_booking`: Index on `payments.booking_id` to speed up booking billing status checks.
+    -   `idx_payment_payer`: Index on `payments.payer_id` to speed up renter history retrievals.
+    -   `idx_payment_status`: Index on `payments.payment_status` to optimize administration reports.
+    -   `idx_payment_ref`: Unique index on `payments.transaction_reference` to protect transaction resolution lookups.

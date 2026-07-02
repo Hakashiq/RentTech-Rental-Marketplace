@@ -3,7 +3,9 @@ package com.renttech.modules.booking.entity;
 public enum BookingStatus {
     PENDING,
     ACCEPTED,
-    REJECTED,
+    PAYMENT_PENDING,
+    CONFIRMED,
+    COMPLETED,
     CANCELLED,
-    COMPLETED
+    REJECTED
 }

@@ -58,8 +58,10 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[x]` Implement frontend bell navigation, counter, drawer, and system broadcast
 
 ## 11. Mock Payment
-- `[ ]` Implement invoicing builder DTO
-- `[ ]` Implement payment process simulation (success/fail toggle)
+- `[x]` Implement Payment entities, enums, repositories, and composite unique indexes
+- `[x]` Implement initiate, retry, refund, and invoice REST endpoints with auth gates
+- `[x]` Create frontend checkout wizard, payment outcome simulations, and invoice prints
+- `[x]` Add admin payments tab and security deposit release dashboard action
 
 ## 12. Deployment
 - `[ ]` Compile local build packages

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import client from '../api/client';
 import ReviewModal from '../components/ReviewModal';
-import { Calendar, XOctagon, CheckCircle2, AlertTriangle, MessageSquare, Check } from 'lucide-react';
+import { Calendar, XOctagon, CheckCircle2, AlertTriangle, MessageSquare, Check, CreditCard, FileText } from 'lucide-react';
 
 const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
@@ -122,12 +122,14 @@ const MyBookings = () => {
                   </span>
                   <span className={`inline-flex px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wide border ${
                     booking.bookingStatus === 'PENDING' ? 'bg-accent-amber-bg text-accent-amber-text border-accent-amber-border/60' :
-                    booking.bookingStatus === 'ACCEPTED' ? 'bg-accent-emerald-bg text-accent-emerald-text border-accent-emerald-border/60' :
-                    booking.bookingStatus === 'COMPLETED' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                    booking.bookingStatus === 'ACCEPTED' ? 'bg-slate-100 text-slate-700 border-slate-350' :
+                    booking.bookingStatus === 'PAYMENT_PENDING' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                    booking.bookingStatus === 'CONFIRMED' ? 'bg-accent-emerald-bg text-accent-emerald-text border-accent-emerald-border/60' :
+                    booking.bookingStatus === 'COMPLETED' ? 'bg-indigo-50 text-indigo-705 border-indigo-200' :
                     booking.bookingStatus === 'REJECTED' ? 'bg-accent-rose-bg text-accent-rose-text border-accent-rose-border/60' :
                     'bg-slate-100 text-slate-500 border-slate-200'
                   }`}>
-                    {booking.bookingStatus}
+                    {booking.bookingStatus.replace('_', ' ')}
                   </span>
                 </div>
                 
@@ -162,24 +164,49 @@ const MyBookings = () => {
                     </button>
                   )}
 
-                  {booking.bookingStatus === 'ACCEPTED' && (
-                    <button
-                      onClick={() => handleCompleteBooking(booking.id)}
-                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                      title="Mark Completed"
+                  {(booking.bookingStatus === 'ACCEPTED' || booking.bookingStatus === 'PAYMENT_PENDING') && (
+                    <Link
+                      to={`/checkout?bookingId=${booking.id}`}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-blue-500/10 hover:shadow-blue-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Check className="h-4.5 w-4.5" /> <span>Complete Rental</span>
-                    </button>
+                      <CreditCard className="h-4.5 w-4.5" /> <span>Pay Now</span>
+                    </Link>
+                  )}
+
+                  {booking.bookingStatus === 'CONFIRMED' && (
+                    <div className="flex gap-2">
+                      <Link
+                        to={`/invoice/${booking.id}`}
+                        className="bg-slate-50 hover:bg-slate-100 text-slate-705 border border-slate-200 px-3 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5"
+                      >
+                        <FileText className="h-4 w-4 text-slate-500" /> <span className="hidden sm:inline">Invoice</span>
+                      </Link>
+                      <button
+                        onClick={() => handleCompleteBooking(booking.id)}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                        title="Mark Completed"
+                      >
+                        <Check className="h-4.5 w-4.5" /> <span>Complete</span>
+                      </button>
+                    </div>
                   )}
 
                   {booking.bookingStatus === 'COMPLETED' && (
-                    <button
-                      onClick={() => openReviewForm(booking)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white p-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
-                      title="Write Review"
-                    >
-                      <MessageSquare className="h-4.5 w-4.5" /> <span>Leave Review</span>
-                    </button>
+                    <div className="flex gap-2">
+                      <Link
+                        to={`/invoice/${booking.id}`}
+                        className="bg-slate-50 hover:bg-slate-100 text-slate-705 border border-slate-200 px-3 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5"
+                      >
+                        <FileText className="h-4 w-4 text-slate-500" /> <span className="hidden sm:inline">Invoice</span>
+                      </Link>
+                      <button
+                        onClick={() => openReviewForm(booking)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                        title="Write Review"
+                      >
+                        <MessageSquare className="h-4.5 w-4.5" /> <span>Leave Review</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

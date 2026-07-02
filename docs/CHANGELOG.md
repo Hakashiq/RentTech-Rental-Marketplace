@@ -4,6 +4,20 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.11.0] — 2026-07-02
+
+### Added
+-   **Mock Payments System**: Designed a simulated payment workflow using mock gateways (Card, UPI, Wallet, Net Banking) to verify peer-to-peer equipment rental transactions.
+-   **Security Deposit Handling**: Stored and tracked security deposits independently of rental charges. Enabled admins to trigger security deposit refunds for completed bookings.
+-   **Structured Payment Summaries & Invoices**: Generated unique invoice numbers (`INV-YYYYMMDD-XXXXXX`) and returned structured payment details mapping rental subtotal, security deposits, grand totals, and status markers.
+-   **REST API Endpoints**: Exposed `/payments` (POST), `/payments/{id}` (GET), `/payments/my` (GET), `/payments/{id}/retry` (POST), `/payments/{id}/refund-deposit` (POST), and `/payments/invoice/{bookingId}` (GET).
+-   **Gated Validation Rules**: Implemented strict validation checks enforcing that only renters can pay or retry transactions, only participants can view invoices, and only admins can process refunds.
+-   **Checkout & Success/Failure Screens**: Developed a checkout view with gear details, payment selection, and simulation toggles (SUCCESS/FAILED). Built success/failure confirmation panels.
+-   **Tax Invoice View**: Built a printable Tax Invoice sheet detailing owner and renter profiles, billing breakdowns, and a "Print Invoice" browser trigger.
+-   **PO Learning Companion**: Added guide `docs/learning/Payments_Simple_Explanation.md` explaining payment vs capture, deposits, and real Stripe/Razorpay integrations.
+
+---
+
 ## [1.10.0] — 2026-07-02
 
 ### Added

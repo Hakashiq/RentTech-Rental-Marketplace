@@ -54,7 +54,8 @@ See **[walkthrough.md](file:///C:/Users/Dell/.gemini/antigravity/brain/5ff984e3-
 4. Login as User A -> create drone listing & upload images.
 5. Login as User B -> browse catalog -> request rental.
 6: Login as User A -> accept booking request -> renter receives booking accepted alert.
-7: Login as User B -> complete rental -> leave a 5-star review rating -> owner receives review received alert.
-8: Login as User A -> leave a 4-star review for renter -> renter receives review received alert -> aggregates automatically recalculate.
-9: Click the header Bell Icon to slide open the Notification Center drawer.
-10: Login as Admin -> delete review or broadcast SYSTEM notifications to all users.
+7: Login as User B -> click "Pay Now" -> choose mock Card/UPI/Wallet payment -> simulate SUCCESS or FAILED.
+8: On payment SUCCESS -> booking transitions to CONFIRMED -> generate and print tax invoice.
+9: Login as User B -> click "Complete" -> status transitions to COMPLETED.
+10: Login as Admin -> click "Refund Deposit" in Payments Console -> deposit returned and notifications fired.
+11: Login as User B -> leave a 5-star review rating -> aggregates adjust.

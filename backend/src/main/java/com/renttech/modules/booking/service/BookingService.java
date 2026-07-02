@@ -239,8 +239,8 @@ public class BookingService {
             throw new UnauthorizedBookingAccessException("You do not have permission to complete this booking");
         }
 
-        if (booking.getBookingStatus() != BookingStatus.ACCEPTED) {
-            throw new InvalidBookingException("Only accepted bookings can be marked as completed");
+        if (booking.getBookingStatus() != BookingStatus.CONFIRMED) {
+            throw new InvalidBookingException("Only confirmed (paid) bookings can be marked as completed");
         }
 
         booking.setBookingStatus(BookingStatus.COMPLETED);

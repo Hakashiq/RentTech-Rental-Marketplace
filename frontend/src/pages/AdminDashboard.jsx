@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import client from '../api/client';
 import ReviewCard from '../components/ReviewCard';
-import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download, Trash2, Search } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download, Trash2, Search, CreditCard, DollarSign } from 'lucide-react';
 
 const SecureImage = ({ id, fileType }) => {
   const [src, setSrc] = useState(null);
@@ -81,6 +81,41 @@ const AdminDashboard = () => {
   const [moderationReviews, setModerationReviews] = useState([]);
   const [modLoading, setModLoading] = useState(false);
   const [modError, setModError] = useState('');
+
+  // Payments log states
+  const [allPayments, setAllPayments] = useState([]);
+  const [loadingPayments, setLoadingPayments] = useState(false);
+  const [paymentsError, setPaymentsError] = useState('');
+
+  const fetchAllPayments = async () => {
+    setLoadingPayments(true);
+    setPaymentsError('');
+    try {
+      const response = await client.get('/admin/payments');
+      if (response.data && response.data.success) {
+        setAllPayments(response.data.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to load admin payments:', err);
+      setPaymentsError('Failed to retrieve system payments log.');
+    } finally {
+      setLoadingPayments(false);
+    }
+  };
+
+  const handleRefundDeposit = async (paymentId) => {
+    if (!window.confirm('Are you sure you want to refund the security deposit for this payment?')) return;
+    try {
+      const response = await client.post(`/payments/${paymentId}/refund-deposit`);
+      if (response.data && response.data.success) {
+        alert('Security deposit refunded successfully!');
+        fetchAllPayments();
+      }
+    } catch (err) {
+      console.error('Failed to refund security deposit:', err);
+      alert(err.response?.data?.message || 'Refund failed.');
+    }
+  };
 
   const fetchKycRequests = async () => {
     if (statusFilter === 'MODERATION') return;
@@ -224,9 +259,100 @@ const AdminDashboard = () => {
         >
           Reviews Moderation
         </button>
+        <button
+          onClick={() => { setStatusFilter('PAYMENTS'); fetchAllPayments(); }}
+          className={`pb-3 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+            statusFilter === 'PAYMENTS' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-600'
+          }`}
+        >
+          Payments List
+        </button>
       </div>
 
-      {statusFilter === 'MODERATION' ? (
+      {statusFilter === 'PAYMENTS' ? (
+        /* PAYMENTS LIST VIEW */
+        <div className="space-y-6">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-stitch-sm">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">All Platform Payments Log</h3>
+            
+            {loadingPayments ? (
+              <div className="flex justify-center py-16">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
+              </div>
+            ) : paymentsError ? (
+              <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg text-center font-medium">
+                {paymentsError}
+              </div>
+            ) : allPayments.length === 0 ? (
+              <div className="text-center py-12 text-slate-455 text-sm font-semibold">
+                No payments recorded on the platform yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                <table className="min-w-full divide-y divide-slate-200 text-sm text-slate-755 font-semibold">
+                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
+                    <tr>
+                      <th scope="col" className="px-6 py-3 text-left">Reference / Invoice</th>
+                      <th scope="col" className="px-6 py-3 text-left">Payer</th>
+                      <th scope="col" className="px-6 py-3 text-left">Grand Total</th>
+                      <th scope="col" className="px-6 py-3 text-left">Status</th>
+                      <th scope="col" className="px-6 py-3 text-left">Booking Status</th>
+                      <th scope="col" className="px-6 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {allPayments.map((pay) => (
+                      <tr key={pay.id} className="hover:bg-slate-50/30">
+                        <td className="px-6 py-4">
+                          <div>
+                            <p className="font-mono text-slate-900 font-bold">{pay.transactionReference}</p>
+                            <p className="text-[10px] text-slate-405 font-normal mt-0.5">{pay.invoiceNumber}</p>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 font-normal text-slate-700">
+                          {pay.payerEmail}
+                        </td>
+                        <td className="px-6 py-4">
+                          <div>
+                            <p className="text-slate-900 font-bold">₹{pay.grandTotal.toLocaleString('en-IN')}</p>
+                            <p className="text-[10px] text-slate-450 font-normal mt-0.5">Rent: ₹{pay.rentalAmount.toLocaleString('en-IN')} | Dep: ₹{pay.securityDeposit.toLocaleString('en-IN')}</p>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${
+                            pay.paymentStatus === 'SUCCESS' ? 'bg-accent-emerald-bg text-accent-emerald-text border-accent-emerald-border/60' :
+                            pay.paymentStatus === 'REFUNDED' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                            'bg-accent-rose-bg text-accent-rose-text border-accent-rose-border/60'
+                          }`}>
+                            {pay.paymentStatus}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="text-slate-500 font-semibold">{pay.bookingStatus}</span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          {pay.paymentStatus === 'SUCCESS' && pay.bookingStatus === 'COMPLETED' ? (
+                            <button
+                              onClick={() => handleRefundDeposit(pay.id)}
+                              className="bg-blue-650 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md shadow-blue-500/10 transition-all cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <DollarSign className="h-3.5 w-3.5" /> Refund Deposit
+                            </button>
+                          ) : pay.paymentStatus === 'REFUNDED' ? (
+                            <span className="text-[10px] text-emerald-600 font-bold">Deposit Refunded</span>
+                          ) : (
+                            <span className="text-[10px] text-slate-400 font-normal">No actions</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : statusFilter === 'MODERATION' ? (
         /* REVIEWS MODERATION VIEW */
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-stitch-sm">

@@ -4,6 +4,8 @@ import com.renttech.exception.*;
 import com.renttech.modules.booking.entity.Booking;
 import com.renttech.modules.booking.entity.BookingStatus;
 import com.renttech.modules.booking.repository.BookingRepository;
+import com.renttech.modules.notification.entity.NotificationType;
+import com.renttech.modules.notification.service.NotificationService;
 import com.renttech.modules.review.dto.ReviewRequest;
 import com.renttech.modules.review.dto.ReviewResponse;
 import com.renttech.modules.review.entity.Review;
@@ -24,13 +26,16 @@ public class ReviewService {
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final ReviewMapper reviewMapper;
+    private final NotificationService notificationService;
 
     public ReviewService(ReviewRepository reviewRepository, BookingRepository bookingRepository,
-                         UserRepository userRepository, ReviewMapper reviewMapper) {
+                         UserRepository userRepository, ReviewMapper reviewMapper,
+                         NotificationService notificationService) {
         this.reviewRepository = reviewRepository;
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.reviewMapper = reviewMapper;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -85,6 +90,14 @@ public class ReviewService {
 
         // Recalculate Aggregates
         recalculateUserAggregates(reviewee.getId());
+
+        // Notify Reviewee that they received a review rating
+        notificationService.createNotification(
+                reviewee,
+                "New Review Rating Received",
+                "You have received a new " + request.getRating() + "-star review from user: " + reviewer.getFullName() + ".",
+                NotificationType.REVIEW_RECEIVED
+        );
 
         return reviewMapper.toResponse(savedReview);
     }

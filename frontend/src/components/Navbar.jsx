@@ -1,12 +1,41 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Camera, User, LogOut, Shield, Menu, X, CheckSquare, List } from 'lucide-react';
+import client from '../api/client';
+import NotificationDrawer from './NotificationDrawer';
+import { Camera, User, LogOut, Shield, Menu, X, CheckSquare, List, Bell } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  
+  // Notification States
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const fetchUnreadCount = async () => {
+    if (!user) return;
+    try {
+      const response = await client.get('/notifications/unread-count');
+      if (response.data && response.data.success) {
+        setUnreadCount(response.data.data || 0);
+      }
+    } catch (err) {
+      console.error('Failed to poll unread count:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchUnreadCount();
+      // Poll every 10 seconds (standard polling for Placement Edition)
+      const interval = setInterval(fetchUnreadCount, 10000);
+      return () => clearInterval(interval);
+    } else {
+      setUnreadCount(0);
+    }
+  }, [user]);
 
   const handleLogout = async () => {
     await logout();
@@ -14,7 +43,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80 shadow-stitch-sm">
+    <nav className="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80 shadow-stitch-sm font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -51,13 +80,27 @@ const Navbar = () => {
 
                 <div className="h-6 w-px bg-slate-200 mx-2"></div>
 
+                {/* Notification Bell (Desktop) */}
+                <button
+                  onClick={() => setIsDrawerOpen(true)}
+                  className="relative text-slate-400 hover:text-blue-600 p-2 rounded-lg hover:bg-slate-100 transition-all cursor-pointer"
+                  title="Notifications"
+                >
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1.5 right-1.5 h-4 min-w-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center leading-none border border-white">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+
                 {/* Profile Widget */}
                 <div className="flex items-center space-x-3">
                   <div className="text-right">
                     <p className="text-sm font-bold text-slate-900 leading-tight">{user.fullName}</p>
                     <p className="text-xs text-slate-500 capitalize">{user.role.replace('ROLE_', '').toLowerCase()}</p>
                   </div>
-                  <button onClick={handleLogout} className="text-slate-400 hover:text-red-500 p-2 rounded-lg hover:bg-slate-100 transition-colors" title="Logout">
+                  <button onClick={handleLogout} className="text-slate-400 hover:text-red-500 p-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer" title="Logout">
                     <LogOut className="h-5 w-5" />
                   </button>
                 </div>
@@ -74,9 +117,24 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile hamburger menu toggle */}
-          <div className="md:hidden flex items-center">
-            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-500 hover:text-slate-900 p-2">
+          {/* Mobile triggers */}
+          <div className="md:hidden flex items-center space-x-2">
+            {user && (
+              <button
+                onClick={() => setIsDrawerOpen(true)}
+                className="relative text-slate-400 hover:text-blue-600 p-2 rounded-lg hover:bg-slate-100 transition-all cursor-pointer"
+                title="Notifications"
+              >
+                <Bell className="h-5 w-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 h-4 min-w-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center leading-none border border-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
+            
+            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-505 hover:text-slate-900 p-2 cursor-pointer">
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
@@ -86,39 +144,39 @@ const Navbar = () => {
       {/* Mobile Drawer menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-b border-slate-200 px-2 pt-2 pb-4 space-y-1 shadow-sm">
-          <Link to="/" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
+          <Link to="/" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
             Browse Catalog
           </Link>
           
           {user ? (
             <>
-              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
                 Dashboard
               </Link>
-              <Link to="/my-bookings" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/my-bookings" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
                 My Bookings
               </Link>
-              <Link to="/my-equipment" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/my-equipment" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
                 My Equipment
               </Link>
               {user.role === 'ROLE_ADMIN' && (
-                <Link to="/admin" onClick={() => setIsOpen(false)} className="block text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg text-base font-bold">
+                <Link to="/admin" onClick={() => setIsOpen(false)} className="block text-red-650 hover:bg-red-50 px-3 py-2 rounded-lg text-base font-bold">
                   Admin Console
                 </Link>
               )}
               <div className="border-t border-slate-100 my-2 pt-2 flex items-center justify-between px-3">
                 <div>
                   <p className="text-sm font-bold text-slate-900">{user.fullName}</p>
-                  <p className="text-xs text-slate-500 capitalize">{user.role.replace('ROLE_', '').toLowerCase()}</p>
+                  <p className="text-xs text-slate-505 capitalize">{user.role.replace('ROLE_', '').toLowerCase()}</p>
                 </div>
-                <button onClick={() => { handleLogout(); setIsOpen(false); }} className="text-red-500 hover:text-red-600 flex items-center gap-1.5 text-sm font-bold">
+                <button onClick={() => { handleLogout(); setIsOpen(false); }} className="text-red-500 hover:text-red-600 flex items-center gap-1.5 text-sm font-bold cursor-pointer">
                   <LogOut className="h-4 w-4" /> Logout
                 </button>
               </div>
             </>
           ) : (
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-              <Link to="/login" onClick={() => setIsOpen(false)} className="text-center text-slate-600 hover:text-slate-950 py-2 rounded-lg text-sm font-semibold">
+              <Link to="/login" onClick={() => setIsOpen(false)} className="text-center text-slate-600 hover:text-slate-955 py-2 rounded-lg text-sm font-semibold">
                 Login
               </Link>
               <Link to="/register" onClick={() => setIsOpen(false)} className="text-center bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-bold shadow-sm">
@@ -128,6 +186,13 @@ const Navbar = () => {
           )}
         </div>
       )}
+
+      {/* Notification Drawer Slideover Panel */}
+      <NotificationDrawer 
+        isOpen={isDrawerOpen} 
+        onClose={() => setIsDrawerOpen(false)} 
+        onUnreadChange={fetchUnreadCount}
+      />
     </nav>
   );
 };

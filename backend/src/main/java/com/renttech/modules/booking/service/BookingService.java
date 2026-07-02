@@ -10,6 +10,8 @@ import com.renttech.modules.booking.repository.BookingRepository;
 import com.renttech.modules.equipment.entity.AvailabilityStatus;
 import com.renttech.modules.equipment.entity.Equipment;
 import com.renttech.modules.equipment.repository.EquipmentRepository;
+import com.renttech.modules.notification.entity.NotificationType;
+import com.renttech.modules.notification.service.NotificationService;
 import com.renttech.modules.user.entity.User;
 import com.renttech.modules.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -28,13 +30,16 @@ public class BookingService {
     private final EquipmentRepository equipmentRepository;
     private final UserRepository userRepository;
     private final BookingMapper bookingMapper;
+    private final NotificationService notificationService;
 
     public BookingService(BookingRepository bookingRepository, EquipmentRepository equipmentRepository,
-                          UserRepository userRepository, BookingMapper bookingMapper) {
+                          UserRepository userRepository, BookingMapper bookingMapper,
+                          NotificationService notificationService) {
         this.bookingRepository = bookingRepository;
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
         this.bookingMapper = bookingMapper;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -92,6 +97,15 @@ public class BookingService {
                 .build();
 
         Booking savedBooking = bookingRepository.save(booking);
+
+        // Notify Owner that booking is created
+        notificationService.createNotification(
+                booking.getOwner(),
+                "New Booking Request Received",
+                "You have received a new booking request for your equipment: " + equipment.getTitle() + " from renter: " + renter.getFullName(),
+                NotificationType.BOOKING_CREATED
+        );
+
         return bookingMapper.toResponse(savedBooking);
     }
 
@@ -120,6 +134,15 @@ public class BookingService {
 
         booking.setBookingStatus(BookingStatus.ACCEPTED);
         Booking updatedBooking = bookingRepository.save(booking);
+
+        // Notify Renter that booking is accepted
+        notificationService.createNotification(
+                booking.getRenter(),
+                "Booking Request Accepted",
+                "Your booking request for equipment: " + booking.getEquipment().getTitle() + " has been accepted by the owner.",
+                NotificationType.BOOKING_ACCEPTED
+        );
+
         return bookingMapper.toResponse(updatedBooking);
     }
 
@@ -139,6 +162,15 @@ public class BookingService {
 
         booking.setBookingStatus(BookingStatus.REJECTED);
         Booking updatedBooking = bookingRepository.save(booking);
+
+        // Notify Renter that booking is rejected
+        notificationService.createNotification(
+                booking.getRenter(),
+                "Booking Request Rejected",
+                "Your booking request for equipment: " + booking.getEquipment().getTitle() + " has been rejected by the owner.",
+                NotificationType.BOOKING_REJECTED
+        );
+
         return bookingMapper.toResponse(updatedBooking);
     }
 
@@ -158,6 +190,15 @@ public class BookingService {
 
         booking.setBookingStatus(BookingStatus.CANCELLED);
         Booking updatedBooking = bookingRepository.save(booking);
+
+        // Notify Owner that booking is cancelled by renter
+        notificationService.createNotification(
+                booking.getOwner(),
+                "Booking Cancelled by Renter",
+                "Renter " + booking.getRenter().getFullName() + " has cancelled their pending booking request for: " + booking.getEquipment().getTitle(),
+                NotificationType.BOOKING_CANCELLED
+        );
+
         return bookingMapper.toResponse(updatedBooking);
     }
 

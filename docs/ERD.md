@@ -117,9 +117,10 @@ erDiagram
 
     NOTIFICATION {
         bigint id PK
-        bigint user_id FK
+        bigint recipient_id FK
         varchar title
-        text message
+        varchar message
+        varchar notification_type
         boolean is_read
         timestamp created_at
     }
@@ -149,3 +150,5 @@ To optimize search query speed (<200ms) and repository updates, we define the fo
 4.  **Reviews Lookup Indexes**:
     -   `idx_review_reviewee`: Index on `reviews.reviewee_id` to speed up profile reputation queries.
     -   `idx_review_equipment`: Composite index on `reviews.booking_id` and `reviews.reviewer_id` to speed up listings queries and duplicate prevention checks.
+5.  **Notifications Composite Index**:
+    -   `idx_notification_recipient_read_created`: Composite index on `recipient_id`, `is_read`, and `created_at` fields, optimizing unread count checks and newest-first paginated list queries.

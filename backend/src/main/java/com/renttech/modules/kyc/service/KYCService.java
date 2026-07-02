@@ -6,6 +6,8 @@ import com.renttech.modules.kyc.dto.KYCResponse;
 import com.renttech.modules.kyc.entity.KYCStatus;
 import com.renttech.modules.kyc.entity.KYCVerification;
 import com.renttech.modules.kyc.repository.KYCVerificationRepository;
+import com.renttech.modules.notification.entity.NotificationType;
+import com.renttech.modules.notification.service.NotificationService;
 import com.renttech.modules.user.entity.User;
 import com.renttech.modules.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -24,13 +26,16 @@ public class KYCService {
     private final KYCVerificationRepository kycVerificationRepository;
     private final UserRepository userRepository;
     private final StorageService storageService;
+    private final NotificationService notificationService;
 
     public KYCService(KYCVerificationRepository kycVerificationRepository,
                       UserRepository userRepository,
-                      StorageService storageService) {
+                      StorageService storageService,
+                      NotificationService notificationService) {
         this.kycVerificationRepository = kycVerificationRepository;
         this.userRepository = userRepository;
         this.storageService = storageService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -60,53 +65,102 @@ public class KYCService {
             }
         }
 
-        // Validate files
-        validateKYCFile(frontFile, "Front document");
-        if (backFile != null && !backFile.isEmpty()) {
-            validateKYCFile(backFile, "Back document");
+        validateKYCFile(frontFile, "documentFront");
+        if (selfieFile != null) {
+            validateKYCFile(selfieFile, "selfie");
         }
-        if (selfieFile != null && !selfieFile.isEmpty()) {
-            validateKYCFile(selfieFile, "Selfie photo");
-        }
+
+        KYCVerification verification = new KYCVerification();
+        verification.setUser(user);
+        verification.setDocumentType(documentType);
+        verification.setDocumentNumber(documentNumber);
+        verification.setStatus(KYCStatus.PENDING);
+        verification.setSubmittedAt(LocalDateTime.now());
 
         try {
-            String subDir = "secure/kyc/" + user.getId();
+            // Save files to isolated security partition
+            String folder = "secure-uploads/kyc/" + user.getId() + "/";
             
-            // Upload front
-            String frontFileName = storageService.storeFile(frontFile, subDir);
-            String frontPath = "secure-uploads/kyc/" + user.getId() + "/" + frontFileName;
+            String frontPath = storageService.storeFile(frontFile, folder);
+            verification.setDocumentFrontPath(frontPath);
 
-            // Upload back (optional)
-            String backPath = null;
             if (backFile != null && !backFile.isEmpty()) {
-                String backFileName = storageService.storeFile(backFile, subDir);
-                backPath = "secure-uploads/kyc/" + user.getId() + "/" + backFileName;
+                validateKYCFile(backFile, "documentBack");
+                String backPath = storageService.storeFile(backFile, folder);
+                verification.setDocumentBackPath(backPath);
             }
 
-            // Upload selfie (optional)
-            String selfiePath = null;
             if (selfieFile != null && !selfieFile.isEmpty()) {
-                String selfieFileName = storageService.storeFile(selfieFile, subDir);
-                selfiePath = "secure-uploads/kyc/" + user.getId() + "/" + selfieFileName;
+                String selfiePath = storageService.storeFile(selfieFile, folder);
+                verification.setSelfiePath(selfiePath);
             }
-
-            KYCVerification verification = KYCVerification.builder()
-                    .user(user)
-                    .documentType(documentType)
-                    .documentNumber(documentNumber)
-                    .documentFrontPath(frontPath)
-                    .documentBackPath(backPath)
-                    .selfiePath(selfiePath)
-                    .status(KYCStatus.PENDING)
-                    .submittedAt(LocalDateTime.now())
-                    .build();
-
-            KYCVerification saved = kycVerificationRepository.save(verification);
-            return mapToResponse(saved);
 
         } catch (IOException e) {
-            throw new RuntimeException("Failed to upload KYC document files: " + e.getMessage(), e);
+            throw new RuntimeException("Failed to save KYC documents: " + e.getMessage(), e);
         }
+
+        KYCVerification saved = kycVerificationRepository.save(verification);
+        return mapToResponse(saved);
+    }
+
+    @Transactional
+    public KYCResponse resubmitKYC(String documentType, String documentNumber,
+                                   MultipartFile frontFile, MultipartFile backFile, MultipartFile selfieFile,
+                                   String email) {
+        
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+
+        KYCVerification latest = kycVerificationRepository.findFirstByUserIdOrderBySubmittedAtDesc(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("No previous KYC application found to resubmit"));
+
+        if (latest.getStatus() != KYCStatus.REJECTED) {
+            throw new InvalidKYCDocumentException("You can only resubmit KYC if your previous status was REJECTED");
+        }
+
+        if (documentType == null || documentType.isBlank()) {
+            throw new InvalidKYCDocumentException("Document type is required");
+        }
+        if (documentNumber == null || documentNumber.isBlank()) {
+            throw new InvalidKYCDocumentException("Document number is required");
+        }
+
+        validateKYCFile(frontFile, "documentFront");
+
+        latest.setDocumentType(documentType);
+        latest.setDocumentNumber(documentNumber);
+        latest.setStatus(KYCStatus.PENDING);
+        latest.setRejectionReason(null); // Reset explanation reason
+        latest.setSubmittedAt(LocalDateTime.now());
+
+        try {
+            String folder = "secure-uploads/kyc/" + user.getId() + "/";
+            
+            String frontPath = storageService.storeFile(frontFile, folder);
+            latest.setDocumentFrontPath(frontPath);
+
+            if (backFile != null && !backFile.isEmpty()) {
+                validateKYCFile(backFile, "documentBack");
+                String backPath = storageService.storeFile(backFile, folder);
+                latest.setDocumentBackPath(backPath);
+            } else {
+                latest.setDocumentBackPath(null);
+            }
+
+            if (selfieFile != null && !selfieFile.isEmpty()) {
+                validateKYCFile(selfieFile, "selfie");
+                String selfiePath = storageService.storeFile(selfieFile, folder);
+                latest.setSelfiePath(selfiePath);
+            } else {
+                latest.setSelfiePath(null);
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to resubmit KYC documents: " + e.getMessage(), e);
+        }
+
+        KYCVerification saved = kycVerificationRepository.save(latest);
+        return mapToResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -116,15 +170,15 @@ public class KYCService {
 
         return kycVerificationRepository.findFirstByUserIdOrderBySubmittedAtDesc(user.getId())
                 .map(this::mapToResponse)
-                .orElse(null);
+                .orElseThrow(() -> new KYCNotFoundException("No KYC request has been submitted by you yet"));
     }
 
     @Transactional(readOnly = true)
-    public List<KYCResponse> getAllRequestsForAdmin(String statusStr) {
-        if (statusStr != null && !statusStr.isBlank()) {
+    public List<KYCResponse> getAllRequestsForAdmin(String status) {
+        if (status != null && !status.isBlank()) {
             try {
-                KYCStatus status = KYCStatus.valueOf(statusStr.toUpperCase());
-                return kycVerificationRepository.findByStatus(status).stream()
+                KYCStatus kycStatus = KYCStatus.valueOf(status.toUpperCase());
+                return kycVerificationRepository.findByStatus(kycStatus).stream()
                         .map(this::mapToResponse)
                         .collect(Collectors.toList());
             } catch (IllegalArgumentException e) {
@@ -166,6 +220,15 @@ public class KYCService {
         userRepository.save(user);
 
         KYCVerification saved = kycVerificationRepository.save(verification);
+
+        // Notify User of KYC approval
+        notificationService.createNotification(
+                user,
+                "KYC Verification Approved",
+                "Congratulations! Your KYC documents have been reviewed and approved. You can now start listing your technology equipment.",
+                NotificationType.KYC_APPROVED
+        );
+
         return mapToResponse(saved);
     }
 
@@ -196,6 +259,15 @@ public class KYCService {
         userRepository.save(user);
 
         KYCVerification saved = kycVerificationRepository.save(verification);
+
+        // Notify User of KYC rejection
+        notificationService.createNotification(
+                user,
+                "KYC Verification Rejected",
+                "Your KYC document verification was rejected. Reason: " + reason,
+                NotificationType.KYC_REJECTED
+        );
+
         return mapToResponse(saved);
     }
 
@@ -219,22 +291,24 @@ public class KYCService {
         }
     }
 
-    private KYCResponse mapToResponse(KYCVerification entity) {
-        return new KYCResponse(
-                entity.getId(),
-                entity.getUser().getId(),
-                entity.getUser().getEmail(),
-                entity.getUser().getFullName(),
-                entity.getDocumentType(),
-                entity.getDocumentNumber(),
-                entity.getDocumentFrontPath(),
-                entity.getDocumentBackPath(),
-                entity.getSelfiePath(),
-                entity.getStatus().name(),
-                entity.getRejectionReason(),
-                entity.getSubmittedAt(),
-                entity.getReviewedAt(),
-                entity.getReviewedBy() != null ? entity.getReviewedBy().getEmail() : null
-        );
+    private KYCResponse mapToResponse(KYCVerification verification) {
+        KYCResponse response = new KYCResponse();
+        response.setId(verification.getId());
+        response.setUserId(verification.getUser().getId());
+        response.setUserFullName(verification.getUser().getFullName());
+        response.setUserEmail(verification.getUser().getEmail());
+        response.setDocumentType(verification.getDocumentType());
+        response.setDocumentNumber(verification.getDocumentNumber());
+        response.setDocumentFrontPath(verification.getDocumentFrontPath());
+        response.setDocumentBackPath(verification.getDocumentBackPath());
+        response.setSelfiePath(verification.getSelfiePath());
+        response.setStatus(verification.getStatus().name());
+        response.setRejectionReason(verification.getRejectionReason());
+        response.setSubmittedAt(verification.getSubmittedAt());
+        response.setReviewedAt(verification.getReviewedAt());
+        if (verification.getReviewedBy() != null) {
+            response.setReviewedByEmail(verification.getReviewedBy().getEmail());
+        }
+        return response;
     }
 }

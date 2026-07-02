@@ -4,6 +4,20 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.10.0] — 2026-07-02
+
+### Added
+-   **In-App Notification Center**: Built an internal, database-driven notification center alerts component.
+-   **REST API Endpoints**: Exposed `/notifications` (GET, paginated), `/notifications/unread-count` (GET), `/notifications/{id}/read` (PUT), `/notifications/read-all` (PUT), `/notifications/{id}` (DELETE), and `/admin/notifications/system` (POST).
+-   **Dynamic Event Triggers**: Automatically generates specific notifications on booking request creation, acceptance, rejection, cancellation, KYC resolution approval/rejection, and review receipt.
+-   **Composite Index Optimization**: Added composite database index `idx_notification_recipient_read_created` over `recipient_id`, `is_read`, and `created_at` fields to optimize unread count checks and list queries.
+-   **Bell Navigation & Unread Counter**: Integrated a header bell icon with red unread count bubble polling the backend every 10 seconds.
+-   **Notifications Drawer & Empty States**: Created a right slideover drawer displaying paginated alerts, type icons, relative timestamps (e.g. "Just now", "2 hours ago"), deletion controls, and a friendly empty state.
+-   **System Broadcast Announcer**: Enabled admins to broadcast SYSTEM announcements creating individual notification entries for all active users.
+-   **PO Learning Companion**: Added guide `docs/learning/Notifications_Simple_Explanation.md` explaining polling vs. WebSockets.
+
+---
+
 ## [1.9.0] — 2026-07-01
 
 ### Added

@@ -235,3 +235,11 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 *   `PUT /admin/kyc/{id}/approve` : Approve request (Admin only, user is marked verified).
 *   `PUT /admin/kyc/{id}/reject` : Reject request (Admin only, expects `rejectionReason` in body).
 *   `GET /admin/kyc/{id}/files/{fileType}` : Securely retrieve uploaded files (Admin only, fileType is `front`, `back`, or `selfie`).
+
+### 2.9 In-App Notifications
+*   `GET /notifications?page=0&size=20` : Retrieve paginated notifications for current user (Auth required, newest first).
+*   `GET /notifications/unread-count` : Retrieve caller's unread notifications count (Auth required).
+*   `PUT /notifications/{id}/read` : Mark a notification as read (Auth required, ownership verified).
+*   `PUT /notifications/read-all` : Mark all caller notifications as read (Auth required).
+*   `DELETE /notifications/{id}` : Permanently delete a notification (Auth required, ownership verified).
+*   `POST /admin/notifications/system` : Broadcast a system notification to all users (Admin only).

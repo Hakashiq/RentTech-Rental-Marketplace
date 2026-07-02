@@ -52,8 +52,10 @@ Track implementation progress of all modules under Stage 1 — Placement Edition
 - `[x]` Implement admin KYC resolve action (Approve/Reject)
 
 ## 10. Notifications
-- `[ ]` Implement system event dispatcher (e.g. Booking Status changed event)
-- `[ ]` Implement user notification list retriever
+- `[x]` Implement database-driven notifications and index optimizations
+- `[x]` Implement paginated list retriever and read status toggles
+- `[x]` Integrate notifications triggers across booking, kyc, and reviews
+- `[x]` Implement frontend bell navigation, counter, drawer, and system broadcast
 
 ## 11. Mock Payment
 - `[ ]` Implement invoicing builder DTO

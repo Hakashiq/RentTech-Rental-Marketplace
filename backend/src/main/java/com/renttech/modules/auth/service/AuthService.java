@@ -12,11 +12,15 @@ import com.renttech.modules.user.repository.UserRepository;
 import com.renttech.security.JwtUtils;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -67,6 +71,7 @@ public class AuthService {
         }
 
         String token = jwtUtils.generateToken(user.getEmail(), user.getRole().getName());
+        logger.info("User successfully logged in: {}", user.getEmail());
 
         return AuthResponse.builder()
                 .token(token)

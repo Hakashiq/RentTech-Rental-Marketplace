@@ -17,8 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class EquipmentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(EquipmentService.class);
 
     private final EquipmentRepository equipmentRepository;
     private final UserRepository userRepository;
@@ -42,6 +47,7 @@ public class EquipmentService {
 
         Equipment equipment = equipmentMapper.toEntity(request, owner);
         Equipment savedEquipment = equipmentRepository.save(equipment);
+        logger.info("User {} listed new equipment ID {} - Title: {}", email, savedEquipment.getId(), savedEquipment.getTitle());
         return equipmentMapper.toResponse(savedEquipment);
     }
 

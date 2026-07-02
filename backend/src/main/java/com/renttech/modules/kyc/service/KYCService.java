@@ -20,8 +20,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class KYCService {
+
+    private static final Logger logger = LoggerFactory.getLogger(KYCService.class);
 
     private final KYCVerificationRepository kycVerificationRepository;
     private final UserRepository userRepository;
@@ -100,6 +105,7 @@ public class KYCService {
         }
 
         KYCVerification saved = kycVerificationRepository.save(verification);
+        logger.info("User ID {} submitted KYC application: Document Type {}", user.getId(), documentType);
         return mapToResponse(saved);
     }
 
@@ -229,6 +235,8 @@ public class KYCService {
                 NotificationType.KYC_APPROVED
         );
 
+        logger.info("Admin {} approved KYC application ID {} for user ID {}", adminEmail, id, user.getId());
+
         return mapToResponse(saved);
     }
 
@@ -267,6 +275,8 @@ public class KYCService {
                 "Your KYC document verification was rejected. Reason: " + reason,
                 NotificationType.KYC_REJECTED
         );
+
+        logger.info("Admin {} rejected KYC application ID {} for user ID {}. Reason: {}", adminEmail, id, user.getId(), reason);
 
         return mapToResponse(saved);
     }

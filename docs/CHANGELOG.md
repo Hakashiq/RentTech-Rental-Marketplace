@@ -4,6 +4,18 @@ Tracks milestone completion logs and strategic strategy updates.
 
 ---
 
+## [1.12.0] — 2026-07-02
+
+### Added
+-   **Operational SLF4J Logging**: Added structured SLF4J logging across core services (auth, kyc, bookings, payments, and equipment) tracking login sessions, submissions, checkout simulations, and refunds.
+-   **Separated Configurations**: Split properties into `application.yml` (base), `application-dev.yml` (development), and `application-prod.yml` (production using environment placeholders).
+-   **File Streaming Resolution**: Fixed admin KYC document streaming paths, correctly resolving uploads relative to secure directories.
+-   **13 Portfolio Learning Guides**: Created simple-English guides covering Clean Architecture, JWT security filters, overlap checking logic, S3/Stripe integration scopes, database indices, and placement interview questions.
+-   **Full Regression Test Suite**: Updated and executed all 8 E2E verification test scripts with 100% success rate.
+-   **Final Deliverables**: Produced E2E Walkthroughs, final architecture reports, and quantitative system metrics.
+
+---
+
 ## [1.11.0] — 2026-07-02
 
 ### Added

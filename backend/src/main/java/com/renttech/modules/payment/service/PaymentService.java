@@ -25,8 +25,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class PaymentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(PaymentService.class);
 
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
@@ -126,6 +131,7 @@ public class PaymentService {
         }
 
         Payment saved = paymentRepository.save(payment);
+        logger.info("Payment transaction {} initiated for booking ID {}. Outcome Status: {}", saved.getTransactionReference(), booking.getId(), saved.getPaymentStatus());
         return paymentMapper.mapToResponse(saved);
     }
 
@@ -183,6 +189,7 @@ public class PaymentService {
         }
 
         Payment saved = paymentRepository.save(payment);
+        logger.info("Payment retry transaction {} completed for booking ID {}. Status: {}", saved.getTransactionReference(), booking.getId(), saved.getPaymentStatus());
         return paymentMapper.mapToResponse(saved);
     }
 
@@ -221,6 +228,8 @@ public class PaymentService {
                 "Your security deposit of ₹" + payment.getSecurityDeposit() + " for booking #" + booking.getId() + " has been successfully refunded.",
                 NotificationType.SYSTEM
         );
+
+        logger.info("Admin {} successfully refunded security deposit for booking ID {}", adminEmail, booking.getId());
 
         return paymentMapper.mapToResponse(saved);
     }

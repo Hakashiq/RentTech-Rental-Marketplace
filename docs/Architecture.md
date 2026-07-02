@@ -43,18 +43,19 @@ To ensure modularity and clean boundaries, we organize the backend codebase usin
 backend/src/main/java/com/renttech/
 ├── config/                # Global system configurations
 ├── security/              # Spring Security configuration & JWT filter
-├── common/                # Shared utilities and base classes
-├── auth/                  # Login, registration, token generation
-├── user/                  # Profile management & updates
-├── equipment/             # Listing catalog management
-├── booking/               # Calendar checks & booking status
-├── review/                # Double-blind reviews
-├── notification/          # Notification dispatcher
-├── admin/                 # Admin KYC panels & moderation
-├── payment/               # Mock transactions & invoice compiler
-├── kyc/                   # KYC document and file handlers
-├── exception/             # Global error handlers
-└── util/                  # Helper classes
+├── common/                # Shared utilities and database updates
+├── exception/             # Global error and custom exception handlers
+├── util/                  # Helper classes
+└── modules/               # Feature-by-Package modules
+    ├── auth/              # Login, registration, token generation
+    ├── user/              # Profile management & ratings aggregates
+    ├── equipment/         # Listing catalog & local storage images
+    ├── booking/           # Calendar checks & booking state transitions
+    ├── payment/           # Mock transactions, escrows & invoices
+    ├── review/            # Double-blind peer reviews
+    ├── kyc/               # KYC document upload & verification
+    ├── notification/      # paginated in-app notifications center
+    └── admin/             # Admin moderation and KYC resolving
 ```
 
 ### Feature Module Internals

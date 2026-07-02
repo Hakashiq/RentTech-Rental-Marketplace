@@ -23,8 +23,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class BookingService {
+
+    private static final Logger logger = LoggerFactory.getLogger(BookingService.class);
 
     private final BookingRepository bookingRepository;
     private final EquipmentRepository equipmentRepository;
@@ -106,6 +111,8 @@ public class BookingService {
                 NotificationType.BOOKING_CREATED
         );
 
+        logger.info("Renter {} created booking ID {} for equipment ID {} (Total Price: {})", renterEmail, savedBooking.getId(), equipment.getId(), totalPrice);
+
         return bookingMapper.toResponse(savedBooking);
     }
 
@@ -143,6 +150,8 @@ public class BookingService {
                 NotificationType.BOOKING_ACCEPTED
         );
 
+        logger.info("Owner {} accepted booking ID {} for equipment ID {}", ownerEmail, id, booking.getEquipment().getId());
+
         return bookingMapper.toResponse(updatedBooking);
     }
 
@@ -170,6 +179,8 @@ public class BookingService {
                 "Your booking request for equipment: " + booking.getEquipment().getTitle() + " has been rejected by the owner.",
                 NotificationType.BOOKING_REJECTED
         );
+
+        logger.info("Owner {} rejected booking ID {} for equipment ID {}", ownerEmail, id, booking.getEquipment().getId());
 
         return bookingMapper.toResponse(updatedBooking);
     }

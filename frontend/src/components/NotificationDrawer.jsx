@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import client from '../api/client';
 import { Calendar, CheckCircle2, XCircle, Ban, ShieldCheck, ShieldAlert, Star, Bell, X, Trash2, CheckSquare } from 'lucide-react';
 
@@ -135,11 +136,11 @@ const NotificationDrawer = ({ isOpen, onClose, onUnreadChange }) => {
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 overflow-hidden font-sans">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-md transition-opacity"
         onClick={onClose}
       />
 
@@ -258,7 +259,8 @@ const NotificationDrawer = ({ isOpen, onClose, onUnreadChange }) => {
 
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import client from '../api/client';
 import ReviewCard from '../components/ReviewCard';
 import { useToast } from '../context/ToastContext';
+import AdminUserMonitoring from './AdminUserMonitoring';
+import UserInvestigation from './UserInvestigation';
 import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download, Trash2, Search, CreditCard, DollarSign } from 'lucide-react';
 
 const SecureImage = ({ id, fileType }) => {
@@ -72,6 +74,7 @@ const AdminDashboard = () => {
   const [error, setError] = useState('');
   
   const [statusFilter, setStatusFilter] = useState('PENDING'); // PENDING, APPROVED, REJECTED, MODERATION
+  const [selectedInvestigateUserId, setSelectedInvestigateUserId] = useState(null);
 
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectForm, setShowRejectForm] = useState(false);
@@ -269,9 +272,30 @@ const AdminDashboard = () => {
         >
           Payments List
         </button>
+        <button
+          onClick={() => { setStatusFilter('MONITORING'); setSelectedInvestigateUserId(null); }}
+          className={`pb-3 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+            statusFilter === 'MONITORING' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-600'
+          }`}
+        >
+          User Monitoring
+        </button>
       </div>
 
-      {statusFilter === 'PAYMENTS' ? (
+      {statusFilter === 'MONITORING' ? (
+        selectedInvestigateUserId ? (
+          <UserInvestigation
+            userId={selectedInvestigateUserId}
+            onBack={() => setSelectedInvestigateUserId(null)}
+            showToast={showToast}
+          />
+        ) : (
+          <AdminUserMonitoring
+            onInvestigate={(id) => setSelectedInvestigateUserId(id)}
+            showToast={showToast}
+          />
+        )
+      ) : statusFilter === 'PAYMENTS' ? (
         /* PAYMENTS LIST VIEW */
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-stitch-sm">

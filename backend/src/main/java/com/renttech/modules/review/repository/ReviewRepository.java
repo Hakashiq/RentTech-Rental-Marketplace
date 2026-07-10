@@ -24,4 +24,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     @Query("SELECT COUNT(r) FROM Review r WHERE r.reviewee.id = :userId")
     Integer countReviewsForUser(@Param("userId") Long userId);
+
+    List<Review> findByReviewerIdOrderByCreatedAtDesc(Long reviewerId);
+
+    long countByRevieweeIdAndRating(Long revieweeId, int rating);
 }

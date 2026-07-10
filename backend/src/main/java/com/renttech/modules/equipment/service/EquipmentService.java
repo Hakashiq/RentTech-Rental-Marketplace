@@ -8,6 +8,7 @@ import com.renttech.modules.equipment.entity.Equipment;
 import com.renttech.modules.equipment.mapper.EquipmentMapper;
 import com.renttech.modules.equipment.repository.EquipmentRepository;
 import com.renttech.modules.user.entity.User;
+import com.renttech.modules.user.entity.AccountStatus;
 import com.renttech.modules.user.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -40,6 +41,10 @@ public class EquipmentService {
     public EquipmentResponse createEquipment(EquipmentRequest request, String email) {
         User owner = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+
+        if (owner.getStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException("Suspended users cannot create equipment listings.");
+        }
 
         if (!owner.isKycVerified()) {
             throw new UnauthorizedKYCAccessException("KYC verification approved status is required to create equipment listings");

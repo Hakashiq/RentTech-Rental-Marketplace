@@ -13,6 +13,7 @@ import com.renttech.modules.equipment.repository.EquipmentRepository;
 import com.renttech.modules.notification.entity.NotificationType;
 import com.renttech.modules.notification.service.NotificationService;
 import com.renttech.modules.user.entity.User;
+import com.renttech.modules.user.entity.AccountStatus;
 import com.renttech.modules.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,8 +59,16 @@ public class BookingService {
         User renter = userRepository.findByEmail(renterEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Renter user not found with email: " + renterEmail));
 
+        if (renter.getStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException("Suspended users cannot request bookings.");
+        }
+
         Equipment equipment = equipmentRepository.findById(request.getEquipmentId())
                 .orElseThrow(() -> new EquipmentNotFoundException("Equipment listing not found with ID: " + request.getEquipmentId()));
+
+        if (equipment.getOwner().getStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException("Cannot book equipment belonging to a suspended owner.");
+        }
 
         // Rule 2: Cannot book own equipment
         if (equipment.getOwner().getEmail().equals(renterEmail)) {
@@ -132,6 +141,10 @@ public class BookingService {
             throw new UnauthorizedBookingAccessException("You do not have permission to accept this booking request");
         }
 
+        if (booking.getOwner().getStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException("Suspended owners cannot manage booking requests.");
+        }
+
         // Rule 8: Completed / terminated bookings cannot be modified
         if (booking.getBookingStatus() != BookingStatus.PENDING) {
             throw new InvalidBookingException("Only pending booking requests can be accepted");
@@ -169,6 +182,10 @@ public class BookingService {
         // Rule 6: Only equipment owner can reject
         if (!booking.getOwner().getEmail().equals(ownerEmail)) {
             throw new UnauthorizedBookingAccessException("You do not have permission to reject this booking request");
+        }
+
+        if (booking.getOwner().getStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException("Suspended owners cannot manage booking requests.");
         }
 
         if (booking.getBookingStatus() != BookingStatus.PENDING) {

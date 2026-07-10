@@ -26,4 +26,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    long countByRenterId(Long renterId);
+
+    long countByOwnerId(Long ownerId);
+
+    long countByRenterIdAndBookingStatusAndUpdatedAtAfter(Long renterId, com.renttech.modules.booking.entity.BookingStatus status, java.time.LocalDateTime since);
+
+    List<Booking> findByRenterId(Long renterId);
+
+    List<Booking> findByOwnerId(Long ownerId);
 }

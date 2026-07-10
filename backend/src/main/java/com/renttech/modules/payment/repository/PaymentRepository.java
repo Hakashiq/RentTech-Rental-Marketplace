@@ -17,4 +17,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     Optional<Payment> findByBookingId(Long bookingId);
 
     Optional<Payment> findByTransactionReference(String transactionReference);
+
+    long countByPayerIdAndPaymentStatus(Long payerId, com.renttech.modules.payment.entity.PaymentStatus paymentStatus);
 }

@@ -1,6 +1,8 @@
 package com.renttech.modules.auth.service;
 
 import com.renttech.exception.DuplicateEmailException;
+import com.renttech.exception.AccountSuspendedException;
+import com.renttech.modules.user.entity.AccountStatus;
 import com.renttech.modules.auth.dto.AuthResponse;
 import com.renttech.modules.auth.dto.LoginRequest;
 import com.renttech.modules.auth.dto.RegisterRequest;
@@ -61,7 +63,7 @@ public class AuthService {
                 .build();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
@@ -69,6 +71,13 @@ public class AuthService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new BadCredentialsException("Invalid email or password");
         }
+
+        if (user.getStatus() == AccountStatus.SUSPENDED) {
+            throw new AccountSuspendedException("Your account has been suspended by the administrator.");
+        }
+
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        userRepository.save(user);
 
         String token = jwtUtils.generateToken(user.getEmail(), user.getRole().getName());
         logger.info("User successfully logged in: {}", user.getEmail());

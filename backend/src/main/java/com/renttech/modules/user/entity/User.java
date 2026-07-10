@@ -44,9 +44,19 @@ public class User {
     @Column(name = "total_reviews", nullable = false)
     private int totalReviews = 0;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private AccountStatus status = AccountStatus.ACTIVE;
+
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
     public User() {}
 
-    public User(Long id, String fullName, String email, String password, Role role, LocalDateTime createdAt, LocalDateTime updatedAt, boolean kycVerified, double averageRating, int totalReviews) {
+    public User(Long id, String fullName, String email, String password, Role role, LocalDateTime createdAt, LocalDateTime updatedAt, boolean kycVerified, double averageRating, int totalReviews, AccountStatus status, String phone, LocalDateTime lastLoginAt) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
@@ -57,6 +67,9 @@ public class User {
         this.kycVerified = kycVerified;
         this.averageRating = averageRating;
         this.totalReviews = totalReviews;
+        this.status = status;
+        this.phone = phone;
+        this.lastLoginAt = lastLoginAt;
     }
 
     public Long getId() {
@@ -139,6 +152,30 @@ public class User {
         this.totalReviews = totalReviews;
     }
 
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(AccountStatus status) {
+        this.status = status;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public LocalDateTime getLastLoginAt() {
+        return lastLoginAt;
+    }
+
+    public void setLastLoginAt(LocalDateTime lastLoginAt) {
+        this.lastLoginAt = lastLoginAt;
+    }
+
     // Standard Builder Pattern
     public static UserBuilder builder() {
         return new UserBuilder();
@@ -155,6 +192,9 @@ public class User {
         private boolean kycVerified = false;
         private double averageRating = 0.0;
         private int totalReviews = 0;
+        private AccountStatus status = AccountStatus.ACTIVE;
+        private String phone;
+        private LocalDateTime lastLoginAt;
 
         public UserBuilder id(Long id) {
             this.id = id;
@@ -206,8 +246,23 @@ public class User {
             return this;
         }
 
+        public UserBuilder status(AccountStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public UserBuilder phone(String phone) {
+            this.phone = phone;
+            return this;
+        }
+
+        public UserBuilder lastLoginAt(LocalDateTime lastLoginAt) {
+            this.lastLoginAt = lastLoginAt;
+            return this;
+        }
+
         public User build() {
-            return new User(id, fullName, email, password, role, createdAt, updatedAt, kycVerified, averageRating, totalReviews);
+            return new User(id, fullName, email, password, role, createdAt, updatedAt, kycVerified, averageRating, totalReviews, status, phone, lastLoginAt);
         }
     }
 }

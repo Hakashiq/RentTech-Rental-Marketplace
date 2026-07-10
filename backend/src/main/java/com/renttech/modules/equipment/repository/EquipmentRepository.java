@@ -35,4 +35,14 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
 
     @Query("SELECT e FROM Equipment e WHERE e.id = :id AND e.deleted = false")
     Optional<Equipment> findActiveById(@Param("id") Long id);
+
+    long countByOwnerIdAndDeletedFalse(Long ownerId);
+
+    long countByOwnerIdAndDeletedTrue(Long ownerId);
+
+    long countByOwnerIdAndAvailabilityStatusAndDeletedFalse(Long ownerId, AvailabilityStatus status);
+
+    long countByOwnerIdAndCreatedAtAfter(Long ownerId, java.time.LocalDateTime since);
+
+    List<Equipment> findByOwnerId(Long ownerId);
 }

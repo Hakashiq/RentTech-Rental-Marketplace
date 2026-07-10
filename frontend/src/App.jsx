@@ -36,8 +36,16 @@ function App() {
 
           {/* Main Layout Pages */}
           <Route path="/" element={<MainLayout />}>
-            <Route index element={<Home />} />
-            <Route path="equipment/:id" element={<EquipmentDetails />} />
+            <Route index element={
+              <ProtectedRoute>
+                <Home />
+              </ProtectedRoute>
+            } />
+            <Route path="equipment/:id" element={
+              <ProtectedRoute>
+                <EquipmentDetails />
+              </ProtectedRoute>
+            } />
 
             {/* Authenticated User Protected Pages */}
             <Route path="dashboard" element={

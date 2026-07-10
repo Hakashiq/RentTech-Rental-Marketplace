@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import client from '../api/client';
 import ReviewCard from '../components/ReviewCard';
+import { useToast } from '../context/ToastContext';
 import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download, Trash2, Search, CreditCard, DollarSign } from 'lucide-react';
 
 const SecureImage = ({ id, fileType }) => {
@@ -64,6 +65,7 @@ const SecureImage = ({ id, fileType }) => {
 };
 
 const AdminDashboard = () => {
+  const { showToast } = useToast();
   const [requests, setRequests] = useState([]);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -108,12 +110,12 @@ const AdminDashboard = () => {
     try {
       const response = await client.post(`/payments/${paymentId}/refund-deposit`);
       if (response.data && response.data.success) {
-        alert('Security deposit refunded successfully!');
+        showToast('Security deposit refunded successfully!', 'success');
         fetchAllPayments();
       }
     } catch (err) {
       console.error('Failed to refund security deposit:', err);
-      alert(err.response?.data?.message || 'Refund failed.');
+      showToast(err.response?.data?.message || 'Refund failed.', 'error');
     }
   };
 
@@ -150,11 +152,11 @@ const AdminDashboard = () => {
       if (response.data && response.data.success) {
         setRequests(requests.filter(r => r.id !== id));
         setSelectedRequest(null);
-        alert('KYC Request Approved.');
+        showToast('KYC Request Approved.', 'success');
       }
     } catch (err) {
       console.error('Approve failed:', err);
-      alert('Failed to approve request.');
+      showToast('Failed to approve request.', 'error');
     } finally {
       setSubmittingAction(false);
     }
@@ -163,7 +165,7 @@ const AdminDashboard = () => {
   const handleRejectSubmit = async (e) => {
     e.preventDefault();
     if (!rejectionReason.trim()) {
-      alert('Rejection reason is mandatory.');
+      showToast('Rejection reason is mandatory.', 'warning');
       return;
     }
 
@@ -177,11 +179,11 @@ const AdminDashboard = () => {
         setSelectedRequest(null);
         setShowRejectForm(false);
         setRejectionReason('');
-        alert('KYC Request Rejected.');
+        showToast('KYC Request Rejected.', 'success');
       }
     } catch (err) {
       console.error('Reject failed:', err);
-      alert('Failed to reject request.');
+      showToast('Failed to reject request.', 'error');
     } finally {
       setSubmittingAction(false);
     }
@@ -222,11 +224,11 @@ const AdminDashboard = () => {
       const response = await client.delete(`/admin/reviews/${reviewId}`);
       if (response.data && response.data.success) {
         setModerationReviews(moderationReviews.filter(rev => rev.id !== reviewId));
-        alert('Review deleted successfully by admin.');
+        showToast('Review deleted successfully by admin.', 'success');
       }
     } catch (err) {
       console.error('Failed to delete review:', err);
-      alert('Failed to delete review.');
+      showToast('Failed to delete review.', 'error');
     }
   };
 

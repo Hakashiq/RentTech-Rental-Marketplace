@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import client from '../api/client';
 import ReviewModal from '../components/ReviewModal';
+import { useToast } from '../context/ToastContext';
 import { Calendar, Check, X, MessageSquare, Award } from 'lucide-react';
 
 const BookingRequests = () => {
+  const { showToast } = useToast();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
 
   // Review Modal state
   const [isReviewOpen, setIsReviewOpen] = useState(false);
@@ -39,13 +40,12 @@ const BookingRequests = () => {
     try {
       const response = await client.put(`/bookings/${id}/accept`);
       if (response.data && response.data.success) {
-        setSuccessMessage('Rental request accepted successfully.');
-        setTimeout(() => setSuccessMessage(''), 3000);
+        showToast('Rental request accepted successfully.', 'success');
         setRequests(requests.map(req => req.id === id ? { ...req, bookingStatus: 'ACCEPTED' } : req));
       }
     } catch (err) {
       console.error('Accept failed:', err);
-      alert(err.response?.data?.message || 'Failed to accept booking request.');
+      showToast(err.response?.data?.message || 'Failed to accept booking request.', 'error');
     }
   };
 
@@ -54,13 +54,12 @@ const BookingRequests = () => {
     try {
       const response = await client.put(`/bookings/${id}/reject`);
       if (response.data && response.data.success) {
-        setSuccessMessage('Rental request rejected successfully.');
-        setTimeout(() => setSuccessMessage(''), 3000);
+        showToast('Rental request rejected successfully.', 'success');
         setRequests(requests.map(req => req.id === id ? { ...req, bookingStatus: 'REJECTED' } : req));
       }
     } catch (err) {
       console.error('Reject failed:', err);
-      alert('Failed to reject booking request.');
+      showToast('Failed to reject booking request.', 'error');
     }
   };
 
@@ -69,13 +68,12 @@ const BookingRequests = () => {
     try {
       const response = await client.put(`/bookings/${id}/complete`);
       if (response.data && response.data.success) {
-        setSuccessMessage(`Booking marked as COMPLETED! You can now write a review for the renter.`);
-        setTimeout(() => setSuccessMessage(''), 4000);
+        showToast('Booking marked as COMPLETED! You can now write a review.', 'success');
         setRequests(requests.map(req => req.id === id ? { ...req, bookingStatus: 'COMPLETED' } : req));
       }
     } catch (err) {
       console.error('Completion failed:', err);
-      alert(err.response?.data?.message || 'Failed to complete booking.');
+      showToast(err.response?.data?.message || 'Failed to complete booking.', 'error');
     }
   };
 
@@ -85,8 +83,7 @@ const BookingRequests = () => {
   };
 
   const handleReviewSubmitted = () => {
-    setSuccessMessage('Review for renter submitted successfully!');
-    setTimeout(() => setSuccessMessage(''), 3000);
+    showToast('Review for renter submitted successfully!', 'success');
   };
 
   return (
@@ -96,12 +93,6 @@ const BookingRequests = () => {
         <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">Incoming Rental Requests</h2>
         <p className="text-sm text-slate-500">Review and approve booking requests submitted by renters for your equipment</p>
       </div>
-
-      {successMessage && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-lg text-sm font-medium">
-          {successMessage}
-        </div>
-      )}
 
       {loading ? (
         <div className="flex justify-center py-24">

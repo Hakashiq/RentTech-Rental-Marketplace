@@ -45,4 +45,24 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     long countByOwnerIdAndCreatedAtAfter(Long ownerId, java.time.LocalDateTime since);
 
     List<Equipment> findByOwnerId(Long ownerId);
+
+    @Query(value = "SELECT *, " +
+            "(6371 * acos(cos(radians(:latitude)) * cos(radians(latitude)) * cos(radians(longitude) - radians(:longitude)) + sin(radians(:latitude)) * sin(radians(latitude)))) AS distance " +
+            "FROM equipments " +
+            "WHERE deleted = false AND availability_status = 'AVAILABLE' " +
+            "AND (:category IS NULL OR LOWER(category) = LOWER(:category)) " +
+            "AND (:status IS NULL OR availability_status = :status) " +
+            "HAVING distance <= :radius " +
+            "ORDER BY distance ASC", nativeQuery = true)
+    List<Equipment> findNearbyEquipment(
+            @Param("latitude") Double latitude,
+            @Param("longitude") Double longitude,
+            @Param("radius") Double radius,
+            @Param("category") String category,
+            @Param("status") String status
+    );
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM Equipment e WHERE e.id = :id AND e.deleted = false")
+    Optional<Equipment> findActiveByIdForUpdate(@Param("id") Long id);
 }

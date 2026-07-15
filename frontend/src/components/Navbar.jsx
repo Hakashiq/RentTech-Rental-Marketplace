@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import client from '../api/client';
 import NotificationDrawer from './NotificationDrawer';
-import { Camera, User, LogOut, Shield, Menu, X, CheckSquare, List, Bell, CreditCard } from 'lucide-react';
+import renttechLogo from '../assets/renttech_logo.png';
+import { Camera, User, LogOut, Shield, Menu, X, CheckSquare, List, Bell, CreditCard, MessageSquare } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -46,10 +47,9 @@ const Navbar = () => {
     <nav className="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80 shadow-stitch-sm font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
           <div className="flex items-center">
             <Link to="/" className="flex items-center space-x-2 text-blue-600 hover:text-blue-700 transition-colors">
-              <Camera className="h-8 w-8 text-blue-600" />
+              <img src={renttechLogo} alt="RentTech Logo" className="h-9 w-9 object-contain" />
               <span className="font-bold text-xl tracking-tight text-slate-900">RentTech</span>
             </Link>
           </div>
@@ -57,27 +57,30 @@ const Navbar = () => {
           {/* Desktop Nav Items */}
           <div className="hidden md:flex items-center space-x-5">
             <Link to="/" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
-              Browse Catalog
+              Home
             </Link>
 
             {user ? (
               <>
-                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
-                  Dashboard
+                <Link to="/browse" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                  Browse
                 </Link>
-                <Link to="/my-bookings" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
-                  <CheckSquare className="h-4 w-4" /> My Bookings
+                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                  My Dashboard
                 </Link>
                 <Link to="/my-equipment" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
                   <List className="h-4 w-4" /> My Equipment
                 </Link>
-                <Link to="/payments/my" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
-                  <CreditCard className="h-4 w-4" /> Payments
+                <Link to="/my-bookings" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <CheckSquare className="h-4 w-4" /> Bookings
+                </Link>
+                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <User className="h-4 w-4" /> Profile
                 </Link>
 
                 {user.role === 'ROLE_ADMIN' && (
                   <Link to="/admin" className="bg-red-50 text-red-700 hover:bg-red-100 border border-red-200/60 px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 shadow-sm">
-                    <Shield className="h-4 w-4" /> Admin Console
+                    <Shield className="h-4 w-4" /> Admin Dashboard
                   </Link>
                 )}
 
@@ -109,14 +112,31 @@ const Navbar = () => {
                 </div>
               </>
             ) : (
-              <div className="flex items-center space-x-3">
-                <Link to="/login" className="text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors">
-                  Login
+              <>
+                <Link to="/browse" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                  Browse Equipment
                 </Link>
-                <Link to="/register" className="bg-blue-600 hover:bg-blue-700 text-white px-4.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all">
-                  Register
+                <Link to="/browse" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                  Categories
                 </Link>
-              </div>
+                <Link to="/about" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                  About
+                </Link>
+                <Link to="/contact" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                  Contact
+                </Link>
+
+                <div className="h-6 w-px bg-slate-200 mx-2"></div>
+
+                <div className="flex items-center space-x-3">
+                  <Link to="/login" className="text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors">
+                    Login
+                  </Link>
+                  <Link to="/register" className="bg-blue-600 hover:bg-blue-700 text-white px-4.5 py-2 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all">
+                    Sign Up
+                  </Link>
+                </div>
+              </>
             )}
           </div>
 
@@ -148,26 +168,29 @@ const Navbar = () => {
       {isOpen && (
         <div className="md:hidden bg-white border-b border-slate-200 px-2 pt-2 pb-4 space-y-1 shadow-sm">
           <Link to="/" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
-            Browse Catalog
+            Home
           </Link>
           
           {user ? (
             <>
-              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
-                Dashboard
+              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Browse
               </Link>
-              <Link to="/my-bookings" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
-                My Bookings
+              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                My Dashboard
               </Link>
               <Link to="/my-equipment" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
                 My Equipment
               </Link>
-              <Link to="/payments/my" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
-                Payments
+              <Link to="/my-bookings" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Bookings
+              </Link>
+              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Profile
               </Link>
               {user.role === 'ROLE_ADMIN' && (
                 <Link to="/admin" onClick={() => setIsOpen(false)} className="block text-red-650 hover:bg-red-50 px-3 py-2 rounded-lg text-base font-bold">
-                  Admin Console
+                  Admin Dashboard
                 </Link>
               )}
               <div className="border-t border-slate-100 my-2 pt-2 flex items-center justify-between px-3">
@@ -181,14 +204,28 @@ const Navbar = () => {
               </div>
             </>
           ) : (
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-              <Link to="/login" onClick={() => setIsOpen(false)} className="text-center text-slate-600 hover:text-slate-955 py-2 rounded-lg text-sm font-semibold">
-                Login
+            <>
+              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Browse Equipment
               </Link>
-              <Link to="/register" onClick={() => setIsOpen(false)} className="text-center bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-bold shadow-sm">
-                Register
+              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Categories
               </Link>
-            </div>
+              <Link to="/about" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                About
+              </Link>
+              <Link to="/contact" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+                Contact
+              </Link>
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <Link to="/login" onClick={() => setIsOpen(false)} className="text-center text-slate-600 hover:text-slate-955 py-2 rounded-lg text-sm font-semibold">
+                  Login
+                </Link>
+                <Link to="/register" onClick={() => setIsOpen(false)} className="text-center bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-bold shadow-sm">
+                  Sign Up
+                </Link>
+              </div>
+            </>
           )}
         </div>
       )}

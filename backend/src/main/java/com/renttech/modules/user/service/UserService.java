@@ -49,6 +49,7 @@ public class UserService {
                 .role(user.getRole().getName())
                 .averageRating(user.getAverageRating())
                 .totalReviews(user.getTotalReviews())
+                .kycVerified(user.isKycVerified())
                 .build();
     }
 }

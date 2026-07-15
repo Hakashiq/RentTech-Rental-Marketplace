@@ -69,19 +69,22 @@ Each active feature module (e.g., `booking/`) contains only the classes it requi
 
 ---
 
-## 3. Frontend Architecture
+## 3. Frontend Architecture & Public Flow Routing
 
 The React client UI (`frontend/`) is structured to align with our decoupled API endpoints:
 
 ```
 frontend/src/
 ├── assets/                # Images, fonts, styles (Vanilla CSS)
-├── components/            # Reusable UI widgets (Buttons, Cards, Inputs)
-├── pages/                 # Full view layouts (Home, Login, Dashboard, Admin)
-├── services/              # API HTTP client configurations (Axios wrappers)
+├── components/            # Reusable UI widgets (KYCModal, ReviewCard, StarRating)
+├── pages/                 # Full view layouts (Home, BrowseCatalog, Details, Admin)
+├── api/                   # API HTTP client configurations (Axios wrappers)
 ├── context/               # Auth session token context providers
 ├── App.jsx                # Route declarations and configurations
 └── main.jsx               # Render initialization
 ```
--   **Stateless Views**: Pages only handle display and state delegation.
--   **API Decoupling**: All backend HTTP calls are isolated in `services/` modules, mapping directly to API contracts.
+-   **Public Routes**: Routes `/` (Home landing marketing page), `/browse` (Equipment Catalog grid), and `/equipment/:id` (Details specs and reviews view) are exposed outside of `ProtectedRoute` wrappers to allow guest access.
+-   **KYC / Auth Gating**: Gated operations (e.g. chat, booking, payment, listing) are checked at:
+    1. **UI Layer**: Gated buttons trigger redirects (for guests) or show `KYCModal` prompting identity upload (for unverified accounts).
+    2. **Domain/Service Layer**: Backend business services (e.g. `BookingService.java`, `ConversationService.java`) validate `user.isKycVerified()` and throw `UnauthorizedKYCAccessException` on invalid actions, providing defense-in-depth protection.
+-   **Profile Data Synced**: The `kycVerified` flag is synced to `UserResponse` DTO on login/profile fetches, allowing reactive UI states without polling.

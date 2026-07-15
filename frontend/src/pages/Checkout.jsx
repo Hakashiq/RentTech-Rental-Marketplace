@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import client from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { CreditCard, Shield, Calendar, ArrowLeft, Camera, AlertTriangle, Smartphone } from 'lucide-react';
 
 const Checkout = () => {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const bookingId = searchParams.get('bookingId');
   const navigate = useNavigate();
@@ -76,6 +78,26 @@ const Checkout = () => {
     return (
       <div className="flex justify-center py-36">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (user && !user.kycVerified) {
+    return (
+      <div className="max-w-xl mx-auto py-12 text-center space-y-6 bg-white border border-slate-200 p-8 rounded-xl shadow-stitch-md font-sans">
+        <AlertTriangle className="h-16 w-16 text-amber-500 mx-auto" />
+        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">KYC Verification Required</h2>
+        <p className="text-slate-505 text-sm leading-relaxed">
+          Identity verification is required before you can rent or list equipment. Complete your KYC verification to unlock marketplace features.
+        </p>
+        <div className="pt-2 flex justify-center gap-4">
+          <Link to="/" className="border border-slate-200 hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors">
+            Browse Catalog
+          </Link>
+          <Link to="/kyc/submit" className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 transition-all">
+            Complete KYC
+          </Link>
+        </div>
       </div>
     );
   }

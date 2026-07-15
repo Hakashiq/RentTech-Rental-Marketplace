@@ -37,6 +37,8 @@ public class EquipmentMapper {
                 .city(request.getCity())
                 .area(request.getArea())
                 .owner(owner)
+                .latitude(request.getLatitude())
+                .longitude(request.getLongitude())
                 .build();
     }
 
@@ -65,6 +67,8 @@ public class EquipmentMapper {
                 .ownerEmail(entity.getOwner().getEmail())
                 .ownerAverageRating(entity.getOwner().getAverageRating())
                 .ownerTotalReviews(entity.getOwner().getTotalReviews())
+                .latitude(entity.getLatitude())
+                .longitude(entity.getLongitude())
                 .build();
     }
 }

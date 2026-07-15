@@ -17,6 +17,9 @@ public class KYCResponse {
     private LocalDateTime submittedAt;
     private LocalDateTime reviewedAt;
     private String reviewedByEmail;
+    private String documentFrontOriginalName;
+    private String documentBackOriginalName;
+    private String selfieOriginalName;
 
     public KYCResponse() {}
 
@@ -38,6 +41,16 @@ public class KYCResponse {
         this.submittedAt = submittedAt;
         this.reviewedAt = reviewedAt;
         this.reviewedByEmail = reviewedByEmail;
+    }
+
+    public KYCResponse(Long id, Long userId, String userEmail, String userFullName, String documentType,
+                       String documentNumber, String documentFrontPath, String documentBackPath, String selfiePath,
+                       String status, String rejectionReason, LocalDateTime submittedAt, LocalDateTime reviewedAt,
+                       String reviewedByEmail, String documentFrontOriginalName, String documentBackOriginalName, String selfieOriginalName) {
+        this(id, userId, userEmail, userFullName, documentType, documentNumber, documentFrontPath, documentBackPath, selfiePath, status, rejectionReason, submittedAt, reviewedAt, reviewedByEmail);
+        this.documentFrontOriginalName = documentFrontOriginalName;
+        this.documentBackOriginalName = documentBackOriginalName;
+        this.selfieOriginalName = selfieOriginalName;
     }
 
     public Long getId() {
@@ -150,5 +163,29 @@ public class KYCResponse {
 
     public void setReviewedByEmail(String reviewedByEmail) {
         this.reviewedByEmail = reviewedByEmail;
+    }
+
+    public String getDocumentFrontOriginalName() {
+        return documentFrontOriginalName;
+    }
+
+    public void setDocumentFrontOriginalName(String documentFrontOriginalName) {
+        this.documentFrontOriginalName = documentFrontOriginalName;
+    }
+
+    public String getDocumentBackOriginalName() {
+        return documentBackOriginalName;
+    }
+
+    public void setDocumentBackOriginalName(String documentBackOriginalName) {
+        this.documentBackOriginalName = documentBackOriginalName;
+    }
+
+    public String getSelfieOriginalName() {
+        return selfieOriginalName;
+    }
+
+    public void setSelfieOriginalName(String selfieOriginalName) {
+        this.selfieOriginalName = selfieOriginalName;
     }
 }

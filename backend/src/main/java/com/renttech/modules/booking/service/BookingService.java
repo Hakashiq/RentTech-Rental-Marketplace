@@ -63,7 +63,11 @@ public class BookingService {
             throw new AccountSuspendedException("Suspended users cannot request bookings.");
         }
 
-        Equipment equipment = equipmentRepository.findById(request.getEquipmentId())
+        if (!renter.isKycVerified()) {
+            throw new UnauthorizedKYCAccessException("Identity verification is required before you can request a booking.");
+        }
+
+        Equipment equipment = equipmentRepository.findActiveByIdForUpdate(request.getEquipmentId())
                 .orElseThrow(() -> new EquipmentNotFoundException("Equipment listing not found with ID: " + request.getEquipmentId()));
 
         if (equipment.getOwner().getStatus() == AccountStatus.SUSPENDED) {

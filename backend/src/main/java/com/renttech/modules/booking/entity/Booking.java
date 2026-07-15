@@ -57,6 +57,9 @@ public class Booking {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Version
+    private Integer version;
+
     public Booking() {}
 
     public Booking(Long id, Equipment equipment, User renter, User owner, LocalDate startDate, LocalDate endDate,
@@ -74,6 +77,13 @@ public class Booking {
         this.checkOutPhotoPath = checkOutPhotoPath;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public Booking(Long id, Equipment equipment, User renter, User owner, LocalDate startDate, LocalDate endDate,
+                   BigDecimal totalPrice, BookingStatus bookingStatus, String checkInPhotoPath, String checkOutPhotoPath,
+                   LocalDateTime createdAt, LocalDateTime updatedAt, Integer version) {
+        this(id, equipment, renter, owner, startDate, endDate, totalPrice, bookingStatus, checkInPhotoPath, checkOutPhotoPath, createdAt, updatedAt);
+        this.version = version;
     }
 
     public Long getId() {
@@ -172,6 +182,14 @@ public class Booking {
         this.checkOutPhotoPath = checkOutPhotoPath;
     }
 
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
     // Builder
     public static BookingBuilder builder() {
         return new BookingBuilder();
@@ -190,6 +208,7 @@ public class Booking {
         private String checkOutPhotoPath;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
+        private Integer version;
 
         public BookingBuilder id(Long id) {
             this.id = id;
@@ -251,8 +270,13 @@ public class Booking {
             return this;
         }
 
+        public BookingBuilder version(Integer version) {
+            this.version = version;
+            return this;
+        }
+
         public Booking build() {
-            return new Booking(id, equipment, renter, owner, startDate, endDate, totalPrice, bookingStatus, checkInPhotoPath, checkOutPhotoPath, createdAt, updatedAt);
+            return new Booking(id, equipment, renter, owner, startDate, endDate, totalPrice, bookingStatus, checkInPhotoPath, checkOutPhotoPath, createdAt, updatedAt, version);
         }
     }
 }

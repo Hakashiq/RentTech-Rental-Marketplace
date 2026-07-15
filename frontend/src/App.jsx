@@ -25,6 +25,9 @@ import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentFailure from './pages/PaymentFailure';
 import InvoiceView from './pages/InvoiceView';
 import PaymentHistory from './pages/PaymentHistory';
+import ChatPage from './pages/ChatPage';
+import BrowseCatalog from './pages/BrowseCatalog';
+import { About, Contact, FAQ } from './pages/StaticPages';
 
 function App() {
   return (
@@ -38,21 +41,27 @@ function App() {
 
           {/* Main Layout Pages */}
           <Route path="/" element={<MainLayout />}>
-            <Route index element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            } />
-            <Route path="equipment/:id" element={
-              <ProtectedRoute>
-                <EquipmentDetails />
-              </ProtectedRoute>
-            } />
+            <Route index element={<Home />} />
+            <Route path="equipment/:id" element={<EquipmentDetails />} />
+            <Route path="browse" element={<BrowseCatalog />} />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="faq" element={<FAQ />} />
 
             {/* Authenticated User Protected Pages */}
             <Route path="dashboard" element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="chat" element={
+              <ProtectedRoute>
+                <ChatPage />
+              </ProtectedRoute>
+            } />
+            <Route path="chat/:conversationId" element={
+              <ProtectedRoute>
+                <ChatPage />
               </ProtectedRoute>
             } />
             <Route path="my-equipment" element={

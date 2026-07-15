@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import client from '../api/client';
-import { Calendar, CheckCircle2, XCircle, Ban, ShieldCheck, ShieldAlert, Star, Bell, X, Trash2, CheckSquare } from 'lucide-react';
+import { Calendar, CheckCircle2, XCircle, Ban, ShieldCheck, ShieldAlert, Star, Bell, X, Trash2, CheckSquare, MessageSquare } from 'lucide-react';
 
 const formatRelativeTime = (timestamp) => {
   if (!timestamp) return '';
@@ -41,6 +41,9 @@ const getNotificationIcon = (type) => {
     case 'REVIEW_RECEIVED':
       return <Star className="h-5 w-5 text-amber-400 fill-amber-400" />;
     case 'SYSTEM':
+      return <Bell className="h-5 w-5 text-blue-500" />;
+    case 'CHAT_MESSAGE':
+      return <MessageSquare className="h-5 w-5 text-indigo-500" />;
     default:
       return <Bell className="h-5 w-5 text-blue-500" />;
   }

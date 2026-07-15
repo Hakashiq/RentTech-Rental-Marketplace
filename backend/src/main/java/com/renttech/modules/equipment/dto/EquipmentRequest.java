@@ -36,6 +36,9 @@ public class EquipmentRequest {
     @NotBlank(message = "Area is required")
     private String area;
 
+    private Double latitude;
+    private Double longitude;
+
     public EquipmentRequest() {}
 
     public EquipmentRequest(String title, String description, String category, String brand, String model,
@@ -52,6 +55,15 @@ public class EquipmentRequest {
         this.availabilityStatus = availabilityStatus;
         this.city = city;
         this.area = area;
+    }
+
+    public EquipmentRequest(String title, String description, String category, String brand, String model,
+                            String equipmentCondition, BigDecimal dailyRentalPrice, BigDecimal securityDeposit,
+                            String availabilityStatus, String city, String area, Double latitude, Double longitude) {
+        this(title, description, category, brand, model, equipmentCondition, dailyRentalPrice, securityDeposit,
+                availabilityStatus, city, area);
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public String getTitle() {
@@ -140,5 +152,21 @@ public class EquipmentRequest {
 
     public void setArea(String area) {
         this.area = area;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 }

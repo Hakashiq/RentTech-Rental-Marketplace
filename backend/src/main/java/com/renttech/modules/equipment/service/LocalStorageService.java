@@ -23,7 +23,7 @@ public class LocalStorageService implements StorageService {
 
         Path targetDir;
         if (subDirectory.startsWith("secure/")) {
-            targetDir = Paths.get("secure-uploads").resolve(subDirectory.substring(7));
+            targetDir = Paths.get("secure-storage").resolve(subDirectory.substring(7));
         } else {
             targetDir = this.rootLocation.resolve(subDirectory);
         }
@@ -37,10 +37,19 @@ public class LocalStorageService implements StorageService {
             originalFileName = "unnamed_image";
         }
 
-        // Handle duplicate filenames by prefixing UUID to make it unique
-        String uniqueFileName = UUID.randomUUID().toString() + "_" + originalFileName.replaceAll("\\s+", "_");
-        Path destinationFile = targetDir.resolve(uniqueFileName);
+        String uniqueFileName;
+        if (subDirectory.startsWith("secure/")) {
+            String extension = "";
+            int dotIdx = originalFileName.lastIndexOf('.');
+            if (dotIdx >= 0) {
+                extension = originalFileName.substring(dotIdx);
+            }
+            uniqueFileName = UUID.randomUUID().toString() + extension;
+        } else {
+            uniqueFileName = UUID.randomUUID().toString() + "_" + originalFileName.replaceAll("\\s+", "_");
+        }
 
+        Path destinationFile = targetDir.resolve(uniqueFileName);
         Files.copy(file.getInputStream(), destinationFile);
         return uniqueFileName;
     }

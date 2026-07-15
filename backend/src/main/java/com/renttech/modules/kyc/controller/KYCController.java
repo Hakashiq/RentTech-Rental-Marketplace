@@ -52,4 +52,27 @@ public class KYCController {
         KYCResponse response = kycService.submitKYC(documentType, documentNumber, frontFile, backFile, selfieFile, email);
         return ResponseEntity.ok(ApiResponse.success("KYC request resubmitted successfully", response));
     }
+
+    @GetMapping("/admin/documents/{userId}/{filename:.+}")
+    public ResponseEntity<org.springframework.core.io.Resource> getKYCDocument(
+            @PathVariable Long userId,
+            @PathVariable String filename,
+            @AuthenticationPrincipal String adminEmail) {
+        
+        org.springframework.core.io.Resource resource = kycService.loadKYCDocumentAsResource(userId, filename, adminEmail);
+        
+        String contentType = "application/octet-stream";
+        if (filename.toLowerCase().endsWith(".pdf")) {
+            contentType = "application/pdf";
+        } else if (filename.toLowerCase().endsWith(".png")) {
+            contentType = "image/png";
+        } else if (filename.toLowerCase().endsWith(".jpg") || filename.toLowerCase().endsWith(".jpeg")) {
+            contentType = "image/jpeg";
+        }
+
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType(contentType))
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                .body(resource);
+    }
 }

@@ -37,7 +37,7 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 *   `201 Created`: Resource successfully created.
 *   `400 Bad Request`: Input validation or logical checks failed.
 *   `401 Unauthorized`: Token missing, malformed, expired, or login credentials wrong.
-*   `403 Forbidden`: Authenticated user lacks required role (e.g. USER attempting ADMIN resource).
+*   `403 Forbidden`: Authenticated user lacks required role (e.g. USER attempting ADMIN resource) OR has not completed identity verification (KYC) for a transactional request (e.g. chat, booking, payment, listing).
 *   `404 Not Found`: Resource does not exist.
 *   `500 Server Error`: Internal system error.
 
@@ -75,6 +75,24 @@ To ensure consistency, all API endpoints wrap responses in a standard JSON struc
 
 ### 2.2 User Profiles
 *   `GET /users/me` : Fetch authenticated user details.
+
+#### [GET] `/users/me` (Response Example)
+-   **Response (200 OK)**:
+    ```json
+    {
+      "success": true,
+      "message": "User profile retrieved successfully",
+      "data": {
+        "id": 1,
+        "fullName": "Default User",
+        "email": "user@renttech.com",
+        "role": "ROLE_USER",
+        "averageRating": 4.5,
+        "totalReviews": 12,
+        "kycVerified": false
+      }
+    }
+    ```
 
 ### 2.3 Temporary Verification Endpoint
 *   `GET /admin/test` : Admin-only test endpoint (returns `200 OK` for ADMIN, `403` for USER, `401` for Guest).

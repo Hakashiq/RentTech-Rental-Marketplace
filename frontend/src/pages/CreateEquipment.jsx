@@ -6,7 +6,7 @@ import { Camera, Image as ImageIcon, AlertTriangle, CheckCircle2, ChevronLeft, T
 
 const CreateEquipment = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
 
   const [kycVerified, setKycVerified] = useState(false);
   const [kycLoading, setKycLoading] = useState(true);
@@ -17,6 +17,29 @@ const CreateEquipment = () => {
 
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState('');
+
+  const [detectingCoords, setDetectingCoords] = useState(false);
+
+  const handleDetectCoordinates = () => {
+    setDetectingCoords(true);
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      setDetectingCoords(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setValue('latitude', position.coords.latitude);
+        setValue('longitude', position.coords.longitude);
+        setDetectingCoords(false);
+      },
+      (err) => {
+        console.error("Failed to detect coords:", err);
+        alert("Failed to access your location. Please input coordinates manually or allow location permissions.");
+        setDetectingCoords(false);
+      }
+    );
+  };
 
   const categories = ['Cameras', 'Lenses', 'Drones', 'Gimbals', 'Lighting', 'Audio', 'Accessories'];
   const conditions = ['New', 'Like New', 'Good', 'Fair'];
@@ -306,6 +329,46 @@ const CreateEquipment = () => {
                 {...register('area', { required: 'Area is required' })}
               />
               {errors.area && <p className="mt-1 text-xs text-red-500">{errors.area.message}</p>}
+            </div>
+
+            {/* Latitude */}
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Latitude</label>
+              <input
+                type="number"
+                step="0.000001"
+                disabled={submitting}
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
+                placeholder="e.g., 11.0168"
+                {...register('latitude', { required: 'Latitude coordinate is required' })}
+              />
+              {errors.latitude && <p className="mt-1 text-xs text-red-500">{errors.latitude.message}</p>}
+            </div>
+
+            {/* Longitude */}
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Longitude</label>
+              <input
+                type="number"
+                step="0.000001"
+                disabled={submitting}
+                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
+                placeholder="e.g., 76.9558"
+                {...register('longitude', { required: 'Longitude coordinate is required' })}
+              />
+              {errors.longitude && <p className="mt-1 text-xs text-red-500">{errors.longitude.message}</p>}
+            </div>
+
+            {/* Geolocation Button */}
+            <div className="flex items-end md:col-span-2">
+              <button
+                type="button"
+                onClick={handleDetectCoordinates}
+                disabled={detectingCoords}
+                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg text-sm font-bold border border-slate-200 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <span>📍</span> {detectingCoords ? 'Detecting...' : 'Autofill GPS Coordinates'}
+              </button>
             </div>
 
           </div>

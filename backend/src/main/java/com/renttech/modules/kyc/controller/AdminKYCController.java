@@ -101,7 +101,7 @@ public class AdminKYCController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        Path path = Paths.get("uploads", "secure-uploads", "kyc", String.valueOf(kyc.getUserId()), filePathString);
+        Path path = Paths.get("secure-storage", "kyc", String.valueOf(kyc.getUserId()), filePathString);
         File file = path.toFile();
         if (!file.exists()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

@@ -20,6 +20,7 @@ For technical details, see the documentation in `docs/`:
 - **[API.md](file:///D:/Antigravity/renttech/docs/API.md)**: Version 1 REST API contract agreements.
 - **[TODO.md](file:///D:/Antigravity/renttech/docs/TODO.md)**: Feature checklist tracking.
 - **[CHANGELOG.md](file:///D:/Antigravity/renttech/docs/CHANGELOG.md)**: Release version log history.
+- **[Public_User_Flow.md](file:///D:/Antigravity/renttech/docs/learning/Public_User_Flow.md)**: Public user flow & KYC gating rules.
 
 ---
 

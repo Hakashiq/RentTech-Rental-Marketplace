@@ -79,6 +79,17 @@ public class EquipmentController {
         return ResponseEntity.ok(ApiResponse.success("Equipment listing deleted successfully"));
     }
 
+    @GetMapping("/nearby")
+    public ResponseEntity<ApiResponse<List<EquipmentResponse>>> getNearbyEquipment(
+            @RequestParam Double lat,
+            @RequestParam Double lng,
+            @RequestParam Double radius,
+            @RequestParam(required = false) String category) {
+        
+        List<EquipmentResponse> response = equipmentService.getNearbyEquipment(lat, lng, radius, category);
+        return ResponseEntity.ok(ApiResponse.success("Nearby equipment listings retrieved successfully", response));
+    }
+
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<Page<EquipmentResponse>>> searchEquipment(
             @RequestParam(required = false) String category,

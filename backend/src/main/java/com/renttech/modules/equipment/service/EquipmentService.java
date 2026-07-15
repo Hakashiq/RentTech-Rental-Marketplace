@@ -80,6 +80,8 @@ public class EquipmentService {
         equipment.setSecurityDeposit(request.getSecurityDeposit());
         equipment.setCity(request.getCity());
         equipment.setArea(request.getArea());
+        equipment.setLatitude(request.getLatitude());
+        equipment.setLongitude(request.getLongitude());
 
         if (request.getAvailabilityStatus() != null) {
             try {
@@ -144,5 +146,38 @@ public class EquipmentService {
 
         Page<Equipment> page = equipmentRepository.searchEquipment(catQuery, cityQuery, enumStatus, pageable);
         return page.map(equipmentMapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EquipmentResponse> getNearbyEquipment(Double latitude, Double longitude, Double radius, String category) {
+        if (latitude == null || longitude == null) {
+            throw new IllegalArgumentException("Latitude and longitude coordinates are required for nearby search");
+        }
+        if (radius == null || radius <= 0) {
+            throw new IllegalArgumentException("Search radius must be positive and greater than zero");
+        }
+
+        String catQuery = (category == null || category.isBlank() || "all".equalsIgnoreCase(category)) ? null : category;
+        
+        List<Equipment> list = equipmentRepository.findNearbyEquipment(latitude, longitude, radius, catQuery, "AVAILABLE");
+        
+        return list.stream().map(e -> {
+            EquipmentResponse resp = equipmentMapper.toResponse(e);
+            double dist = calculateDistance(latitude, longitude, e.getLatitude(), e.getLongitude());
+            resp.setDistance(dist);
+            return resp;
+        }).collect(Collectors.toList());
+    }
+
+    private double calculateDistance(double lat1, double lon1, Double lat2, Double lon2) {
+        if (lat2 == null || lon2 == null) return 0.0;
+        double earthRadius = 6371; // km
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                   Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
+                   Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return earthRadius * c;
     }
 }

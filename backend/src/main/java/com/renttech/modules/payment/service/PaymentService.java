@@ -2,6 +2,8 @@ package com.renttech.modules.payment.service;
 
 import com.renttech.exception.InvalidBookingException;
 import com.renttech.exception.ResourceNotFoundException;
+import com.renttech.exception.UnauthorizedBookingAccessException;
+import com.renttech.exception.UnauthorizedKYCAccessException;
 import com.renttech.modules.booking.entity.Booking;
 import com.renttech.modules.booking.entity.BookingStatus;
 import com.renttech.modules.booking.repository.BookingRepository;
@@ -61,6 +63,10 @@ public class PaymentService {
             throw new AccessDeniedException("You are not authorized to pay for this booking request");
         }
 
+        if (!booking.getRenter().isKycVerified()) {
+            throw new UnauthorizedKYCAccessException("Identity verification is required before you can make a payment.");
+        }
+
         // Verification 2: Booking must be in ACCEPTED status (or retry if PAYMENT_PENDING)
         if (booking.getBookingStatus() != BookingStatus.ACCEPTED && booking.getBookingStatus() != BookingStatus.PAYMENT_PENDING) {
             throw new InvalidBookingException("Only accepted booking requests can be paid");
@@ -114,7 +120,7 @@ public class PaymentService {
                     booking.getRenter(),
                     "Payment Successful",
                     "Your payment of ₹" + payment.getAmount().add(payment.getSecurityDeposit()) + " was successful. Your booking #" + booking.getId() + " is now CONFIRMED.",
-                    NotificationType.SYSTEM
+                    NotificationType.PAYMENT_SUCCESS
             );
         } else {
             payment.setPaymentStatus(PaymentStatus.FAILED);
@@ -131,6 +137,20 @@ public class PaymentService {
         }
 
         Payment saved = paymentRepository.save(payment);
+        
+        // Repeated failures check
+        if (saved.getPaymentStatus() == PaymentStatus.FAILED) {
+            long failedCount = paymentRepository.countByPayerIdAndPaymentStatus(booking.getRenter().getId(), PaymentStatus.FAILED);
+            if (failedCount > 3) {
+                notificationService.createNotification(
+                        booking.getRenter(),
+                        "Repeated Failed Payments Alert",
+                        "User " + booking.getRenter().getFullName() + " has triggered multiple failed payment transaction attempts (" + failedCount + " failures)",
+                        NotificationType.FAILED_PAYMENTS
+                );
+            }
+        }
+
         logger.info("Payment transaction {} initiated for booking ID {}. Outcome Status: {}", saved.getTransactionReference(), booking.getId(), saved.getPaymentStatus());
         return paymentMapper.mapToResponse(saved);
     }
@@ -166,13 +186,12 @@ public class PaymentService {
             payment.setCompletedAt(LocalDateTime.now());
             booking.setBookingStatus(BookingStatus.CONFIRMED);
             bookingRepository.save(booking);
-
             // Notify Renter: Payment Success
             notificationService.createNotification(
                     booking.getRenter(),
                     "Payment Successful",
                     "Your payment retry of ₹" + payment.getAmount().add(payment.getSecurityDeposit()) + " was successful. Your booking #" + booking.getId() + " is now CONFIRMED.",
-                    NotificationType.SYSTEM
+                    NotificationType.PAYMENT_SUCCESS
             );
         } else {
             payment.setPaymentStatus(PaymentStatus.FAILED);
@@ -189,6 +208,20 @@ public class PaymentService {
         }
 
         Payment saved = paymentRepository.save(payment);
+
+        // Repeated failures check
+        if (saved.getPaymentStatus() == PaymentStatus.FAILED) {
+            long failedCount = paymentRepository.countByPayerIdAndPaymentStatus(booking.getRenter().getId(), PaymentStatus.FAILED);
+            if (failedCount > 3) {
+                notificationService.createNotification(
+                        booking.getRenter(),
+                        "Repeated Failed Payments Alert",
+                        "User " + booking.getRenter().getFullName() + " has triggered multiple failed payment transaction attempts (" + failedCount + " failures)",
+                        NotificationType.FAILED_PAYMENTS
+                );
+            }
+        }
+
         logger.info("Payment retry transaction {} completed for booking ID {}. Status: {}", saved.getTransactionReference(), booking.getId(), saved.getPaymentStatus());
         return paymentMapper.mapToResponse(saved);
     }
@@ -199,8 +232,8 @@ public class PaymentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Admin not found with email: " + adminEmail));
 
         // Verification 1: Only admin can trigger refunds
-        if (admin.getRole() == null || !admin.getRole().getName().equals("ROLE_ADMIN")) {
-            throw new AccessDeniedException("Only administrators can process security deposit refunds");
+        if (!"ROLE_ADMIN".equals(admin.getRole().getName())) {
+            throw new UnauthorizedBookingAccessException("Only platform administrators can process security deposit refunds");
         }
 
         Payment payment = paymentRepository.findById(paymentId)
@@ -219,19 +252,19 @@ public class PaymentService {
         }
 
         payment.setPaymentStatus(PaymentStatus.REFUNDED);
-        Payment saved = paymentRepository.save(payment);
+        Payment savedPayment = paymentRepository.save(payment);
 
         // Notify Renter: Security Deposit Refunded
         notificationService.createNotification(
                 booking.getRenter(),
                 "Security Deposit Refunded",
                 "Your security deposit of ₹" + payment.getSecurityDeposit() + " for booking #" + booking.getId() + " has been successfully refunded.",
-                NotificationType.SYSTEM
+                NotificationType.DEPOSIT_REFUNDED
         );
 
         logger.info("Admin {} successfully refunded security deposit for booking ID {}", adminEmail, booking.getId());
 
-        return paymentMapper.mapToResponse(saved);
+        return paymentMapper.mapToResponse(savedPayment);
     }
 
     @Transactional(readOnly = true)

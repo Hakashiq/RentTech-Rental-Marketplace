@@ -45,6 +45,7 @@ public class AdminUserService {
     private final ReviewRepository reviewRepository;
     private final KYCVerificationRepository kycVerificationRepository;
     private final NotificationRepository notificationRepository;
+    private final com.renttech.modules.notification.service.NotificationService notificationService;
 
     public AdminUserService(UserRepository userRepository,
                             EquipmentRepository equipmentRepository,
@@ -52,7 +53,8 @@ public class AdminUserService {
                             PaymentRepository paymentRepository,
                             ReviewRepository reviewRepository,
                             KYCVerificationRepository kycVerificationRepository,
-                            NotificationRepository notificationRepository) {
+                            NotificationRepository notificationRepository,
+                            com.renttech.modules.notification.service.NotificationService notificationService) {
         this.userRepository = userRepository;
         this.equipmentRepository = equipmentRepository;
         this.bookingRepository = bookingRepository;
@@ -60,6 +62,7 @@ public class AdminUserService {
         this.reviewRepository = reviewRepository;
         this.kycVerificationRepository = kycVerificationRepository;
         this.notificationRepository = notificationRepository;
+        this.notificationService = notificationService;
     }
 
     public void verifyAdmin(String email) {
@@ -302,6 +305,13 @@ public class AdminUserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
         user.setStatus(AccountStatus.SUSPENDED);
         userRepository.save(user);
+
+        notificationService.createNotification(
+                user,
+                "Account Suspended",
+                "Your account has been suspended by the platform administrator.",
+                com.renttech.modules.notification.entity.NotificationType.USER_SUSPENDED
+        );
     }
 
     @Transactional

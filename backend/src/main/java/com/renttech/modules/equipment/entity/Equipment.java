@@ -62,6 +62,9 @@ public class Equipment {
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
+    private Double latitude;
+    private Double longitude;
+
     public Equipment() {}
 
     public Equipment(Long id, String title, String description, String category, String brand, String model,
@@ -84,6 +87,16 @@ public class Equipment {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.owner = owner;
+    }
+
+    public Equipment(Long id, String title, String description, String category, String brand, String model,
+                     String equipmentCondition, BigDecimal dailyRentalPrice, BigDecimal securityDeposit,
+                     AvailabilityStatus availabilityStatus, String city, String area, boolean deleted, LocalDateTime createdAt,
+                     LocalDateTime updatedAt, User owner, Double latitude, Double longitude) {
+        this(id, title, description, category, brand, model, equipmentCondition, dailyRentalPrice, securityDeposit,
+                availabilityStatus, city, area, deleted, createdAt, updatedAt, owner);
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public Long getId() {
@@ -214,6 +227,22 @@ public class Equipment {
         this.owner = owner;
     }
 
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
     // Builder
     public static EquipmentBuilder builder() {
         return new EquipmentBuilder();
@@ -236,6 +265,8 @@ public class Equipment {
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
         private User owner;
+        private Double latitude;
+        private Double longitude;
 
         public EquipmentBuilder id(Long id) {
             this.id = id;
@@ -317,9 +348,19 @@ public class Equipment {
             return this;
         }
 
+        public EquipmentBuilder latitude(Double latitude) {
+            this.latitude = latitude;
+            return this;
+        }
+
+        public EquipmentBuilder longitude(Double longitude) {
+            this.longitude = longitude;
+            return this;
+        }
+
         public Equipment build() {
             return new Equipment(id, title, description, category, brand, model, equipmentCondition,
-                    dailyRentalPrice, securityDeposit, availabilityStatus, city, area, deleted, createdAt, updatedAt, owner);
+                    dailyRentalPrice, securityDeposit, availabilityStatus, city, area, deleted, createdAt, updatedAt, owner, latitude, longitude);
         }
     }
 }

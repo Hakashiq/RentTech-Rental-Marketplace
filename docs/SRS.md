@@ -7,12 +7,11 @@ This document specifies the software requirements for **RentTech** (Stage 1 — 
 
 ---
 
-## 2. User Classes
-*   **Guest**: An anonymous viewer who can search listings but cannot create listings or book equipment.
-*   **Registered User**: A registered user who has verified email/phone but has *not* passed manual KYC review. Blocked from listing or booking.
-*   **Verified Owner**: A verified user who lists underutilized tech equipment for rent.
-*   **Verified Renter**: A verified user who requests bookings and rents tech equipment.
-*   **Administrator**: A platform moderator who reviews KYC documents and resolves transaction conflicts.
+## 2. User Classes & Marketplace Privileges
+*   **Guest**: An anonymous viewer who can browse the landing page, explore the catalog, search and filter listings, view equipment details, and read ratings and reviews. They have no transaction privileges and are redirected to log in upon performing gated actions.
+*   **Registered User**: A registered user who can manage their profile settings and browse the catalog. If their KYC verification is not approved, they are blocked from creating listings, starting chat negotiations, booking gear, or paying.
+*   **Verified Owner/Renter**: A registered user with approved KYC status. They can create equipment listings, start negotiations, book items, and perform mock payments.
+*   **Administrator**: A platform moderator who reviews KYC documents, monitors security audits, manages suspended accounts, and handles deposit refunds.
 
 ---
 

@@ -31,6 +31,15 @@ public class KYCVerification {
     @Column(name = "selfie_path")
     private String selfiePath;
 
+    @Column(name = "document_front_original_name")
+    private String documentFrontOriginalName;
+
+    @Column(name = "document_back_original_name")
+    private String documentBackOriginalName;
+
+    @Column(name = "selfie_original_name")
+    private String selfieOriginalName;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private KYCStatus status;
@@ -66,6 +75,17 @@ public class KYCVerification {
         this.submittedAt = submittedAt;
         this.reviewedAt = reviewedAt;
         this.reviewedBy = reviewedBy;
+    }
+
+    public KYCVerification(Long id, User user, String documentType, String documentNumber,
+                           String documentFrontPath, String documentBackPath, String selfiePath,
+                           String documentFrontOriginalName, String documentBackOriginalName, String selfieOriginalName,
+                           KYCStatus status, String rejectionReason, LocalDateTime submittedAt,
+                           LocalDateTime reviewedAt, User reviewedBy) {
+        this(id, user, documentType, documentNumber, documentFrontPath, documentBackPath, selfiePath, status, rejectionReason, submittedAt, reviewedAt, reviewedBy);
+        this.documentFrontOriginalName = documentFrontOriginalName;
+        this.documentBackOriginalName = documentBackOriginalName;
+        this.selfieOriginalName = selfieOriginalName;
     }
 
     public Long getId() {
@@ -124,6 +144,30 @@ public class KYCVerification {
         this.selfiePath = selfiePath;
     }
 
+    public String getDocumentFrontOriginalName() {
+        return documentFrontOriginalName;
+    }
+
+    public void setDocumentFrontOriginalName(String documentFrontOriginalName) {
+        this.documentFrontOriginalName = documentFrontOriginalName;
+    }
+
+    public String getDocumentBackOriginalName() {
+        return documentBackOriginalName;
+    }
+
+    public void setDocumentBackOriginalName(String documentBackOriginalName) {
+        this.documentBackOriginalName = documentBackOriginalName;
+    }
+
+    public String getSelfieOriginalName() {
+        return selfieOriginalName;
+    }
+
+    public void setSelfieOriginalName(String selfieOriginalName) {
+        this.selfieOriginalName = selfieOriginalName;
+    }
+
     public KYCStatus getStatus() {
         return status;
     }
@@ -176,6 +220,9 @@ public class KYCVerification {
         private String documentFrontPath;
         private String documentBackPath;
         private String selfiePath;
+        private String documentFrontOriginalName;
+        private String documentBackOriginalName;
+        private String selfieOriginalName;
         private KYCStatus status;
         private String rejectionReason;
         private LocalDateTime submittedAt;
@@ -242,9 +289,25 @@ public class KYCVerification {
             return this;
         }
 
+        public KYCVerificationBuilder documentFrontOriginalName(String name) {
+            this.documentFrontOriginalName = name;
+            return this;
+        }
+
+        public KYCVerificationBuilder documentBackOriginalName(String name) {
+            this.documentBackOriginalName = name;
+            return this;
+        }
+
+        public KYCVerificationBuilder selfieOriginalName(String name) {
+            this.selfieOriginalName = name;
+            return this;
+        }
+
         public KYCVerification build() {
             return new KYCVerification(id, user, documentType, documentNumber, documentFrontPath,
-                    documentBackPath, selfiePath, status, rejectionReason, submittedAt, reviewedAt, reviewedBy);
+                    documentBackPath, selfiePath, documentFrontOriginalName, documentBackOriginalName, selfieOriginalName,
+                    status, rejectionReason, submittedAt, reviewedAt, reviewedBy);
         }
     }
 }

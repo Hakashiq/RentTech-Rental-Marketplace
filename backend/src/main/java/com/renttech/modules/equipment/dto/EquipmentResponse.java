@@ -23,6 +23,9 @@ public class EquipmentResponse {
     private String ownerEmail;
     private double ownerAverageRating;
     private int ownerTotalReviews;
+    private Double latitude;
+    private Double longitude;
+    private Double distance;
 
     public EquipmentResponse() {}
 
@@ -50,6 +53,18 @@ public class EquipmentResponse {
         this.ownerEmail = ownerEmail;
         this.ownerAverageRating = ownerAverageRating;
         this.ownerTotalReviews = ownerTotalReviews;
+    }
+
+    public EquipmentResponse(Long id, String title, String description, String category, String brand, String model,
+                             String equipmentCondition, BigDecimal dailyRentalPrice, BigDecimal securityDeposit,
+                             String availabilityStatus, String city, String area, LocalDateTime createdAt,
+                             LocalDateTime updatedAt, Long ownerId, String ownerName, String ownerEmail,
+                             double ownerAverageRating, int ownerTotalReviews, Double latitude, Double longitude, Double distance) {
+        this(id, title, description, category, brand, model, equipmentCondition, dailyRentalPrice, securityDeposit,
+                availabilityStatus, city, area, createdAt, updatedAt, ownerId, ownerName, ownerEmail, ownerAverageRating, ownerTotalReviews);
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.distance = distance;
     }
 
     public Long getId() {
@@ -204,6 +219,30 @@ public class EquipmentResponse {
         this.ownerTotalReviews = ownerTotalReviews;
     }
 
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public Double getDistance() {
+        return distance;
+    }
+
+    public void setDistance(Double distance) {
+        this.distance = distance;
+    }
+
     // Builder
     public static EquipmentResponseBuilder builder() {
         return new EquipmentResponseBuilder();
@@ -229,6 +268,9 @@ public class EquipmentResponse {
         private String ownerEmail;
         private double ownerAverageRating;
         private int ownerTotalReviews;
+        private Double latitude;
+        private Double longitude;
+        private Double distance;
 
         public EquipmentResponseBuilder id(Long id) {
             this.id = id;
@@ -325,10 +367,25 @@ public class EquipmentResponse {
             return this;
         }
 
+        public EquipmentResponseBuilder latitude(Double latitude) {
+            this.latitude = latitude;
+            return this;
+        }
+
+        public EquipmentResponseBuilder longitude(Double longitude) {
+            this.longitude = longitude;
+            return this;
+        }
+
+        public EquipmentResponseBuilder distance(Double distance) {
+            this.distance = distance;
+            return this;
+        }
+
         public EquipmentResponse build() {
             return new EquipmentResponse(id, title, description, category, brand, model, equipmentCondition,
                     dailyRentalPrice, securityDeposit, availabilityStatus, city, area, createdAt, updatedAt,
-                    ownerId, ownerName, ownerEmail, ownerAverageRating, ownerTotalReviews);
+                    ownerId, ownerName, ownerEmail, ownerAverageRating, ownerTotalReviews, latitude, longitude, distance);
         }
     }
 }

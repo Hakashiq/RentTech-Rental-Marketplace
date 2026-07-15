@@ -11,6 +11,8 @@ import com.renttech.modules.user.entity.Role;
 import com.renttech.modules.user.entity.User;
 import com.renttech.modules.user.repository.RoleRepository;
 import com.renttech.modules.user.repository.UserRepository;
+import com.renttech.modules.notification.entity.NotificationType;
+import com.renttech.modules.notification.service.NotificationService;
 import com.renttech.security.JwtUtils;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,13 +30,16 @@ public class AuthService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
+    private final NotificationService notificationService;
 
     public AuthService(UserRepository userRepository, RoleRepository roleRepository,
-                       PasswordEncoder passwordEncoder, JwtUtils jwtUtils) {
+                       PasswordEncoder passwordEncoder, JwtUtils jwtUtils,
+                       NotificationService notificationService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtils = jwtUtils;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -54,6 +59,14 @@ public class AuthService {
                 .build();
 
         User savedUser = userRepository.save(user);
+
+        // Send welcome email
+        notificationService.createNotification(
+                savedUser,
+                "Welcome to RentTech",
+                "Hi " + savedUser.getFullName() + ", thank you for registering with RentTech!",
+                NotificationType.WELCOME
+        );
 
         return UserResponse.builder()
                 .id(savedUser.getId())

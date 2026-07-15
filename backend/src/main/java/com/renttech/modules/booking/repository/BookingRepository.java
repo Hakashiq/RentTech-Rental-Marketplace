@@ -36,4 +36,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByRenterId(Long renterId);
 
     List<Booking> findByOwnerId(Long ownerId);
+
+    List<Booking> findByRenterIdOrderByCreatedAtDesc(Long renterId);
+
+    List<Booking> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 }

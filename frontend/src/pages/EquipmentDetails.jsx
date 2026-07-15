@@ -4,12 +4,14 @@ import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import StarRating from '../components/StarRating';
 import ReviewCard from '../components/ReviewCard';
+import KYCModal from '../components/KYCModal';
 import { Calendar, ChevronLeft, ChevronRight, MapPin, ShieldCheck, CheckCircle2, AlertTriangle, MessageSquare, ImageIcon } from 'lucide-react';
 
 const EquipmentDetails = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [isKycModalOpen, setIsKycModalOpen] = useState(false);
 
   const [equipment, setEquipment] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -26,6 +28,7 @@ const EquipmentDetails = () => {
   const [bookingSuccess, setBookingSuccess] = useState('');
   const [bookingError, setBookingError] = useState('');
   const [totalPrice, setTotalPrice] = useState(0);
+  const [contactLoading, setContactLoading] = useState(false);
 
   useEffect(() => {
     const fetchDetailsAndReviews = async () => {
@@ -77,6 +80,10 @@ const EquipmentDetails = () => {
       navigate('/login');
       return;
     }
+    if (!user.kycVerified) {
+      setIsKycModalOpen(true);
+      return;
+    }
 
     setBookingLoading(true);
     setBookingError('');
@@ -101,6 +108,30 @@ const EquipmentDetails = () => {
       setBookingError(message);
     } finally {
       setBookingLoading(false);
+    }
+  };
+
+  const handleContactOwner = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    if (!user.kycVerified) {
+      setIsKycModalOpen(true);
+      return;
+    }
+
+    setContactLoading(true);
+    try {
+      const response = await client.post('/conversations', { equipmentId: parseInt(id) });
+      if (response.data && response.data.success) {
+        navigate(`/chat/${response.data.data.id}`);
+      }
+    } catch (err) {
+      console.error('Failed to create/load conversation:', err);
+      setBookingError(err.response?.data?.message || 'Failed to connect with equipment owner');
+    } finally {
+      setContactLoading(false);
     }
   };
 
@@ -357,6 +388,17 @@ const EquipmentDetails = () => {
                 </button>
               )}
             </form>
+            {user?.email !== equipment.ownerEmail && (
+              <button
+                type="button"
+                onClick={handleContactOwner}
+                disabled={contactLoading}
+                className="w-full mt-3 bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <MessageSquare className="h-4 w-4 text-slate-550" />
+                {contactLoading ? 'Opening Chat...' : 'Contact Owner'}
+              </button>
+            )}
           </div>
 
           {/* Owner details card with ratings */}
@@ -386,6 +428,7 @@ const EquipmentDetails = () => {
         </div>
 
       </div>
+      <KYCModal isOpen={isKycModalOpen} onClose={() => setIsKycModalOpen(false)} />
     </div>
   );
 };

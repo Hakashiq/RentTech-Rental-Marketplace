@@ -22,9 +22,26 @@ public class DatabaseSchemaUpdater implements CommandLineRunner {
             jdbcTemplate.execute("ALTER TABLE bookings MODIFY COLUMN booking_status " +
                     "ENUM('PENDING','ACCEPTED','PAYMENT_PENDING','CONFIRMED','COMPLETED','CANCELLED','REJECTED') NOT NULL");
             
-            System.out.println("Database ENUM column definitions updated successfully!");
+            // Alter notifications type column to support CHAT_MESSAGE, WELCOME, etc.
+            jdbcTemplate.execute("ALTER TABLE notifications MODIFY COLUMN notification_type " +
+                    "ENUM('BOOKING_CREATED','BOOKING_ACCEPTED','BOOKING_REJECTED','BOOKING_CANCELLED','KYC_APPROVED','KYC_REJECTED','REVIEW_RECEIVED','SYSTEM','CHAT_MESSAGE','WELCOME','PAYMENT_SUCCESS','DEPOSIT_REFUNDED','USER_SUSPENDED','KYC_SUBMITTED','HIGH_RISK_USER','FAILED_PAYMENTS','INVESTIGATION_ALERT','CRITICAL_ERROR') NOT NULL");
+            
+            // Create email_logs table
+            jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS email_logs (" +
+                    "id BIGINT AUTO_INCREMENT PRIMARY KEY," +
+                    "recipient VARCHAR(255) NOT NULL," +
+                    "subject VARCHAR(255) NOT NULL," +
+                    "body LONGTEXT NOT NULL," +
+                    "delivery_status VARCHAR(50) NOT NULL," +
+                    "sent_time TIMESTAMP NOT NULL," +
+                    "error_message VARCHAR(500)," +
+                    "INDEX (recipient)," +
+                    "INDEX (delivery_status)" +
+                    ")");
+
+            System.out.println("Database ENUM column definitions and email_logs table updated successfully!");
         } catch (Exception e) {
-            System.err.println("Failed to alter bookings status enum column: " + e.getMessage());
+            System.err.println("Failed to alter database ENUM columns or create email_logs table: " + e.getMessage());
             // In case table or database does not exist yet during initial boot, ignore and Hibernate will create it.
         }
     }

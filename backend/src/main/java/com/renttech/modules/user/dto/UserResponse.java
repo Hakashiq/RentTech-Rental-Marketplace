@@ -7,16 +7,18 @@ public class UserResponse {
     private String role;
     private double averageRating;
     private int totalReviews;
+    private boolean kycVerified;
 
     public UserResponse() {}
 
-    public UserResponse(Long id, String fullName, String email, String role, double averageRating, int totalReviews) {
+    public UserResponse(Long id, String fullName, String email, String role, double averageRating, int totalReviews, boolean kycVerified) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
         this.role = role;
         this.averageRating = averageRating;
         this.totalReviews = totalReviews;
+        this.kycVerified = kycVerified;
     }
 
     public Long getId() {
@@ -67,6 +69,14 @@ public class UserResponse {
         this.totalReviews = totalReviews;
     }
 
+    public boolean isKycVerified() {
+        return kycVerified;
+    }
+
+    public void setKycVerified(boolean kycVerified) {
+        this.kycVerified = kycVerified;
+    }
+
     // Standard Builder Pattern
     public static UserResponseBuilder builder() {
         return new UserResponseBuilder();
@@ -79,6 +89,7 @@ public class UserResponse {
         private String role;
         private double averageRating;
         private int totalReviews;
+        private boolean kycVerified;
 
         public UserResponseBuilder id(Long id) {
             this.id = id;
@@ -110,8 +121,13 @@ public class UserResponse {
             return this;
         }
 
+        public UserResponseBuilder kycVerified(boolean kycVerified) {
+            this.kycVerified = kycVerified;
+            return this;
+        }
+
         public UserResponse build() {
-            return new UserResponse(id, fullName, email, role, averageRating, totalReviews);
+            return new UserResponse(id, fullName, email, role, averageRating, totalReviews, kycVerified);
         }
     }
 }

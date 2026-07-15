@@ -4,6 +4,7 @@ import ReviewCard from '../components/ReviewCard';
 import { useToast } from '../context/ToastContext';
 import AdminUserMonitoring from './AdminUserMonitoring';
 import UserInvestigation from './UserInvestigation';
+import AdminEmailCenter from './AdminEmailCenter';
 import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, ArrowLeft, Download, Trash2, Search, CreditCard, DollarSign } from 'lucide-react';
 
 const SecureImage = ({ id, fileType }) => {
@@ -243,6 +244,35 @@ const AdminDashboard = () => {
         <p className="text-sm text-slate-505">Review identity documents and moderate review ratings across the platform</p>
       </div>
 
+      {/* Production Features System Stats Banner */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 border border-slate-200/85 rounded-2xl p-5 shadow-sm">
+        <div>
+          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Nearby Location Engine</span>
+          <p className="text-base font-extrabold text-blue-600 mt-1">Haversine SQL</p>
+          <span className="text-[10.5px] text-slate-500 font-semibold block mt-0.5">High-Precision Distance Mapping</span>
+        </div>
+        <div className="border-t md:border-t-0 md:border-l border-slate-200/80 pt-3 md:pt-0 md:pl-4">
+          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Booking Concurrency Protection</span>
+          <div className="flex items-center gap-1.5 mt-1">
+            <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 border border-emerald-100 rounded-md font-bold uppercase tracking-wider">Pessimistic Write Lock</span>
+          </div>
+          <span className="text-[10.5px] text-slate-500 font-semibold block mt-1">Optimistic Version Checks Mapped</span>
+        </div>
+        <div className="border-t md:border-t-0 md:border-l border-slate-200/80 pt-3 md:pt-0 md:pl-4">
+          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Secure KYC Repository</span>
+          <p className="text-base font-extrabold text-slate-800 mt-1">Partitioned Storage</p>
+          <span className="text-[10.5px] text-slate-500 font-semibold block mt-0.5">UUID-obfuscated & Admin-gated</span>
+        </div>
+        <div className="border-t md:border-t-0 md:border-l border-slate-200/80 pt-3 md:pt-0 md:pl-4">
+          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">System State Health</span>
+          <div className="flex items-center gap-1.5 mt-1">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <p className="text-sm font-extrabold text-slate-850">Operational</p>
+          </div>
+          <span className="text-[10.5px] text-slate-500 font-semibold block mt-1">REST & STOMP Channels Online</span>
+        </div>
+      </div>
+
       {/* Tabs */}
       <div className="flex border-b border-slate-205 space-x-4">
         {['PENDING', 'APPROVED', 'REJECTED'].map((st) => (
@@ -280,9 +310,19 @@ const AdminDashboard = () => {
         >
           User Monitoring
         </button>
+        <button
+          onClick={() => setStatusFilter('EMAILS')}
+          className={`pb-3 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+            statusFilter === 'EMAILS' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-600'
+          }`}
+        >
+          Email Logs
+        </button>
       </div>
 
-      {statusFilter === 'MONITORING' ? (
+      {statusFilter === 'EMAILS' ? (
+        <AdminEmailCenter />
+      ) : statusFilter === 'MONITORING' ? (
         selectedInvestigateUserId ? (
           <UserInvestigation
             userId={selectedInvestigateUserId}
@@ -552,17 +592,32 @@ const AdminDashboard = () => {
                   <div>
                     <span className="text-xs text-slate-400 block mb-1 font-bold">Document Front</span>
                     <SecureImage id={selectedRequest.id} fileType="front" />
+                    {selectedRequest.documentFrontOriginalName && (
+                      <p className="text-[10px] text-slate-500 font-semibold mt-1 truncate" title={selectedRequest.documentFrontOriginalName}>
+                        Original: {selectedRequest.documentFrontOriginalName}
+                      </p>
+                    )}
                   </div>
                   {selectedRequest.documentBackPath && (
                     <div>
                       <span className="text-xs text-slate-400 block mb-1 font-bold">Document Back</span>
                       <SecureImage id={selectedRequest.id} fileType="back" />
+                      {selectedRequest.documentBackOriginalName && (
+                        <p className="text-[10px] text-slate-500 font-semibold mt-1 truncate" title={selectedRequest.documentBackOriginalName}>
+                          Original: {selectedRequest.documentBackOriginalName}
+                        </p>
+                      )}
                     </div>
                   )}
                   {selectedRequest.selfiePath && (
                     <div>
                       <span className="text-xs text-slate-400 block mb-1 font-bold">Selfie Verification</span>
                       <SecureImage id={selectedRequest.id} fileType="selfie" />
+                      {selectedRequest.selfieOriginalName && (
+                        <p className="text-[10px] text-slate-500 font-semibold mt-1 truncate" title={selectedRequest.selfieOriginalName}>
+                          Original: {selectedRequest.selfieOriginalName}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

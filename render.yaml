@@ -1,0 +1,55 @@
+# ==============================================================================
+# RENTTECH BLUEPRINT SPECIFICATION FOR RENDER
+# Reference: https://render.com/docs/blueprints
+# ==============================================================================
+services:
+  # 1. Backend Web Service (Spring Boot Monolith APIs + WebSockets)
+  - type: web
+    name: renttech-backend
+    env: java
+    rootDir: backend
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: SPRING_MAIL_HOST
+        value: smtp.gmail.com
+      - key: SPRING_MAIL_PORT
+        value: "587"
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@renttech.com
+      - key: ADMIN_PASSWORD
+        value: Admin@123
+
+  # 2. Frontend Static Site (React SPA client static assets distribution)
+  - type: web
+    name: renttech-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false

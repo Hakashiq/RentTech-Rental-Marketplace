@@ -58,28 +58,38 @@ The backend configuration is entirely driven by environment variables. Configure
 ## 🚀 4. Render Deployment Guide
 
 ### A. Deploy Database (Hosted MySQL)
-Before starting, provision a MySQL database. Ensure your security group or IP access list permits connections from external IP addresses (or Render's server subnet range).
+Before starting, provision a MySQL database on your chosen hosting provider (e.g. Aiven, Railway, AWS RDS). Ensure your security group or access list permits connections from external IP addresses.
 
-### B. Deploy Spring Boot Backend (Render Web Service)
+### B. Option 1: Blueprint Deployment (Recommended & Easiest)
+We have configured a `render.yaml` Blueprint file at the root of the project. Using blueprints automatically configures both services and prompts you for variables in one step:
+1. In the Render Dashboard, click **New > Blueprint**.
+2. Connect your Git repository.
+3. Render will parse `render.yaml` and display the setup page.
+4. Input your environment variable values when prompted (such as `SPRING_DATASOURCE_URL`, `JWT_SECRET`, `CLOUDINARY_*`, etc.).
+5. Click **Apply**. Render will automatically provision:
+   - The Java Web Service (`renttech-backend`)
+   - The Static Site (`renttech-frontend`)
+6. Once the static site is up, copy its HTTPS URL and update the `FRONTEND_URL` environment variable inside your Backend Web Service settings to allow correct CORS origin mapping.
+
+### C. Option 2: Manual Individual Services Deployment (Fallback)
+
+#### Step 1: Deploy Spring Boot Backend (Render Web Service)
 1. In the Render Dashboard, click **New > Web Service**.
 2. Connect your Git repository.
-3. Configure the following settings:
+3. Configure the settings:
    - **Name**: `renttech-backend`
    - **Root Directory**: `backend`
-   - **Runtime**: `Java` (Ensure JDK version matches the Maven compile targets, JDK 17 or higher recommended)
+   - **Runtime**: `Java`
    - **Build Command**: `./mvnw clean package -DskipTests`
    - **Start Command**: `java -jar target/*.jar`
 4. Click **Advanced** and add the environment variables listed in Section 2.
-5. In the **Health Check Path** input field, enter:
-   ```text
-   /api/health
-   ```
+5. In the **Health Check Path** input field, enter: `/api/health`
 6. Click **Create Web Service**.
 
-### C. Deploy React Frontend (Render Static Site)
+#### Step 2: Deploy React Frontend (Render Static Site)
 1. Click **New > Static Site**.
 2. Connect your Git repository.
-3. Configure the following settings:
+3. Configure the settings:
    - **Name**: `renttech-frontend`
    - **Root Directory**: `frontend`
    - **Build Command**: `npm install && npm run build`
@@ -87,7 +97,7 @@ Before starting, provision a MySQL database. Ensure your security group or IP ac
 4. Add the following Environment Variable in the static site settings:
    - `VITE_API_URL`: The HTTPS URL of your newly deployed Render Web Service (e.g., `https://renttech-backend.onrender.com`).
 5. Click **Create Static Site**.
-6. Once the static site is created, copy its URL and update the `FRONTEND_URL` environment variable in your Backend Web Service configuration to permit CORS and WebSockets.
+6. Copy the static site's URL and update the `FRONTEND_URL` environment variable in your Backend Web Service configuration.
 
 ---
 

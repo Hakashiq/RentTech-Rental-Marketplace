@@ -6,7 +6,7 @@ services:
   # 1. Backend Web Service (Spring Boot Monolith APIs + WebSockets)
   - type: web
     name: renttech-backend
-    env: java
+    runtime: java
     rootDir: backend
     buildCommand: ./mvnw clean package -DskipTests
     startCommand: java -jar target/*.jar
@@ -46,10 +46,10 @@ services:
   # 2. Frontend Static Site (React SPA client static assets distribution)
   - type: web
     name: renttech-frontend
-    env: static
+    runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
-    staticPublishPath: dist
+    publishPath: dist
     envVars:
       - key: VITE_API_URL
         sync: false

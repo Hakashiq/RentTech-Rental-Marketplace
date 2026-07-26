@@ -4,6 +4,7 @@ import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import marketplaceHero from '../assets/marketplace_hero.png';
 import { Camera, ShieldCheck, MessageSquare, Zap, Star, ChevronDown, ChevronUp, ArrowRight, Video, Headphones, Layers, Disc, Settings } from 'lucide-react';
+import { resolveImageUrl } from '../api/imageHelper';
 
 const Home = () => {
   const { user } = useAuth();
@@ -136,7 +137,7 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {featured.map((eq) => {
               const hasImages = eq.imageUrls && eq.imageUrls.length > 0;
-              const imageUrl = hasImages ? `http://localhost:8080${eq.imageUrls[0]}` : null;
+              const imageUrl = hasImages ? resolveImageUrl(eq.imageUrls[0], 500) : null;
               return (
                 <div key={eq.id} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-stitch-sm hover:shadow-stitch-md transition-all flex flex-col group">
                   <div className="h-48 bg-slate-50 relative overflow-hidden flex items-center justify-center shrink-0 border-b border-slate-100">

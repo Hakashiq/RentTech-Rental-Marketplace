@@ -2,6 +2,7 @@ package com.renttech.modules.equipment.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class EquipmentResponse {
     private Long id;
@@ -26,6 +27,7 @@ public class EquipmentResponse {
     private Double latitude;
     private Double longitude;
     private Double distance;
+    private List<String> imageUrls;
 
     public EquipmentResponse() {}
 
@@ -243,6 +245,14 @@ public class EquipmentResponse {
         this.distance = distance;
     }
 
+    public List<String> getImageUrls() {
+        return imageUrls;
+    }
+
+    public void setImageUrls(List<String> imageUrls) {
+        this.imageUrls = imageUrls;
+    }
+
     // Builder
     public static EquipmentResponseBuilder builder() {
         return new EquipmentResponseBuilder();
@@ -271,6 +281,7 @@ public class EquipmentResponse {
         private Double latitude;
         private Double longitude;
         private Double distance;
+        private List<String> imageUrls;
 
         public EquipmentResponseBuilder id(Long id) {
             this.id = id;
@@ -382,10 +393,17 @@ public class EquipmentResponse {
             return this;
         }
 
+        public EquipmentResponseBuilder imageUrls(List<String> imageUrls) {
+            this.imageUrls = imageUrls;
+            return this;
+        }
+
         public EquipmentResponse build() {
-            return new EquipmentResponse(id, title, description, category, brand, model, equipmentCondition,
+            EquipmentResponse response = new EquipmentResponse(id, title, description, category, brand, model, equipmentCondition,
                     dailyRentalPrice, securityDeposit, availabilityStatus, city, area, createdAt, updatedAt,
                     ownerId, ownerName, ownerEmail, ownerAverageRating, ownerTotalReviews, latitude, longitude, distance);
+            response.setImageUrls(imageUrls);
+            return response;
         }
     }
 }

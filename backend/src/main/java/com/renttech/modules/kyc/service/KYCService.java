@@ -2,6 +2,7 @@ package com.renttech.modules.kyc.service;
 
 import com.renttech.exception.*;
 import com.renttech.modules.equipment.service.StorageService;
+import com.renttech.modules.equipment.service.CloudinaryStorageService;
 import com.renttech.modules.kyc.dto.KYCResponse;
 import com.renttech.modules.kyc.entity.KYCStatus;
 import com.renttech.modules.kyc.entity.KYCVerification;
@@ -86,20 +87,26 @@ public class KYCService {
             // Save files to isolated security partition
             String folder = "secure/kyc/" + user.getId() + "/";
             
-            String frontPath = storageService.storeFile(frontFile, folder);
-            verification.setDocumentFrontPath(frontPath);
+            String frontResult = storageService.storeFile(frontFile, folder);
+            String[] frontParts = frontResult.split(";");
+            verification.setDocumentFrontPath(frontParts[0]);
+            verification.setDocumentFrontPublicId(frontParts[1]);
             verification.setDocumentFrontOriginalName(frontFile.getOriginalFilename());
 
             if (backFile != null && !backFile.isEmpty()) {
                 validateKYCFile(backFile, "documentBack");
-                String backPath = storageService.storeFile(backFile, folder);
-                verification.setDocumentBackPath(backPath);
+                String backResult = storageService.storeFile(backFile, folder);
+                String[] backParts = backResult.split(";");
+                verification.setDocumentBackPath(backParts[0]);
+                verification.setDocumentBackPublicId(backParts[1]);
                 verification.setDocumentBackOriginalName(backFile.getOriginalFilename());
             }
 
             if (selfieFile != null && !selfieFile.isEmpty()) {
-                String selfiePath = storageService.storeFile(selfieFile, folder);
-                verification.setSelfiePath(selfiePath);
+                String selfieResult = storageService.storeFile(selfieFile, folder);
+                String[] selfieParts = selfieResult.split(";");
+                verification.setSelfiePath(selfieParts[0]);
+                verification.setSelfiePublicId(selfieParts[1]);
                 verification.setSelfieOriginalName(selfieFile.getOriginalFilename());
             }
 
@@ -148,30 +155,61 @@ public class KYCService {
         latest.setRejectionReason(null); // Reset explanation reason
         latest.setSubmittedAt(LocalDateTime.now());
 
+        // Delete old files from Cloudinary before saving new ones to prevent orphaned files
+        if (latest.getDocumentFrontPath() != null && latest.getDocumentFrontPublicId() != null) {
+            try {
+                storageService.deleteFile(latest.getDocumentFrontPath() + ";" + latest.getDocumentFrontPublicId());
+            } catch (Exception e) {
+                logger.error("Failed to delete old front doc: {}", e.getMessage());
+            }
+        }
+        if (latest.getDocumentBackPath() != null && latest.getDocumentBackPublicId() != null) {
+            try {
+                storageService.deleteFile(latest.getDocumentBackPath() + ";" + latest.getDocumentBackPublicId());
+            } catch (Exception e) {
+                logger.error("Failed to delete old back doc: {}", e.getMessage());
+            }
+        }
+        if (latest.getSelfiePath() != null && latest.getSelfiePublicId() != null) {
+            try {
+                storageService.deleteFile(latest.getSelfiePath() + ";" + latest.getSelfiePublicId());
+            } catch (Exception e) {
+                logger.error("Failed to delete old selfie doc: {}", e.getMessage());
+            }
+        }
+
         try {
             String folder = "secure/kyc/" + user.getId() + "/";
             
-            String frontPath = storageService.storeFile(frontFile, folder);
-            latest.setDocumentFrontPath(frontPath);
+            String frontResult = storageService.storeFile(frontFile, folder);
+            String[] frontParts = frontResult.split(";");
+            latest.setDocumentFrontPath(frontParts[0]);
+            latest.setDocumentFrontPublicId(frontParts[1]);
             latest.setDocumentFrontOriginalName(frontFile.getOriginalFilename());
 
             if (backFile != null && !backFile.isEmpty()) {
                 validateKYCFile(backFile, "documentBack");
-                String backPath = storageService.storeFile(backFile, folder);
-                latest.setDocumentBackPath(backPath);
+                String backResult = storageService.storeFile(backFile, folder);
+                String[] backParts = backResult.split(";");
+                latest.setDocumentBackPath(backParts[0]);
+                latest.setDocumentBackPublicId(backParts[1]);
                 latest.setDocumentBackOriginalName(backFile.getOriginalFilename());
             } else {
                 latest.setDocumentBackPath(null);
+                latest.setDocumentBackPublicId(null);
                 latest.setDocumentBackOriginalName(null);
             }
 
             if (selfieFile != null && !selfieFile.isEmpty()) {
                 validateKYCFile(selfieFile, "selfie");
-                String selfiePath = storageService.storeFile(selfieFile, folder);
-                latest.setSelfiePath(selfiePath);
+                String selfieResult = storageService.storeFile(selfieFile, folder);
+                String[] selfieParts = selfieResult.split(";");
+                latest.setSelfiePath(selfieParts[0]);
+                latest.setSelfiePublicId(selfieParts[1]);
                 latest.setSelfieOriginalName(selfieFile.getOriginalFilename());
             } else {
                 latest.setSelfiePath(null);
+                latest.setSelfiePublicId(null);
                 latest.setSelfieOriginalName(null);
             }
 
@@ -335,6 +373,9 @@ public class KYCService {
         response.setDocumentFrontOriginalName(verification.getDocumentFrontOriginalName());
         response.setDocumentBackOriginalName(verification.getDocumentBackOriginalName());
         response.setSelfieOriginalName(verification.getSelfieOriginalName());
+        response.setDocumentFrontPublicId(verification.getDocumentFrontPublicId());
+        response.setDocumentBackPublicId(verification.getDocumentBackPublicId());
+        response.setSelfiePublicId(verification.getSelfiePublicId());
         response.setStatus(verification.getStatus().name());
         response.setRejectionReason(verification.getRejectionReason());
         response.setSubmittedAt(verification.getSubmittedAt());
@@ -345,7 +386,7 @@ public class KYCService {
         return response;
     }
 
-    public org.springframework.core.io.Resource loadKYCDocumentAsResource(Long userId, String filename, String adminEmail) {
+    public org.springframework.core.io.Resource loadKYCDocumentAsResource(String publicId, String adminEmail) {
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Admin user not found"));
 
@@ -354,13 +395,15 @@ public class KYCService {
         }
 
         try {
-            java.nio.file.Path filePath = java.nio.file.Paths.get("secure-storage", "kyc", userId.toString(), filename);
-            if (!java.nio.file.Files.exists(filePath)) {
-                throw new ResourceNotFoundException("KYC document not found: " + filename);
+            if (storageService instanceof CloudinaryStorageService) {
+                return ((CloudinaryStorageService) storageService).downloadSecureResource(publicId);
+            } else {
+                // Fallback for local files if Cloudinary is not used during mock tests
+                java.nio.file.Path filePath = java.nio.file.Paths.get("secure-storage", "kyc", publicId);
+                return new org.springframework.core.io.UrlResource(filePath.toUri());
             }
-            return new org.springframework.core.io.UrlResource(filePath.toUri());
-        } catch (java.net.MalformedURLException e) {
-            throw new RuntimeException("Could not read file: " + filename, e);
+        } catch (IOException e) {
+            throw new RuntimeException("Could not read secure KYC document: " + publicId, e);
         }
     }
 }

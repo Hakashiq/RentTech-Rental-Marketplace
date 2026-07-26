@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-@Service
+// @Service
 public class LocalStorageService implements StorageService {
 
     private final Path rootLocation = Paths.get("uploads");
@@ -51,6 +51,21 @@ public class LocalStorageService implements StorageService {
 
         Path destinationFile = targetDir.resolve(uniqueFileName);
         Files.copy(file.getInputStream(), destinationFile);
+        return uniqueFileName;
+    }
+
+    @Override
+    public String storeFile(java.io.File file, String subDirectory) throws IOException {
+        if (file == null || !file.exists()) {
+            throw new IllegalArgumentException("Cannot store empty file");
+        }
+        String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getName();
+        Path targetDir = rootLocation.resolve(subDirectory);
+        if (!Files.exists(targetDir)) {
+            Files.createDirectories(targetDir);
+        }
+        Path destinationFile = targetDir.resolve(uniqueFileName);
+        Files.copy(file.toPath(), destinationFile);
         return uniqueFileName;
     }
 

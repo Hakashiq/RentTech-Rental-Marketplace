@@ -20,6 +20,9 @@ public class KYCResponse {
     private String documentFrontOriginalName;
     private String documentBackOriginalName;
     private String selfieOriginalName;
+    private String documentFrontPublicId;
+    private String documentBackPublicId;
+    private String selfiePublicId;
 
     public KYCResponse() {}
 
@@ -187,5 +190,29 @@ public class KYCResponse {
 
     public void setSelfieOriginalName(String selfieOriginalName) {
         this.selfieOriginalName = selfieOriginalName;
+    }
+
+    public String getDocumentFrontPublicId() {
+        return documentFrontPublicId;
+    }
+
+    public void setDocumentFrontPublicId(String documentFrontPublicId) {
+        this.documentFrontPublicId = documentFrontPublicId;
+    }
+
+    public String getDocumentBackPublicId() {
+        return documentBackPublicId;
+    }
+
+    public void setDocumentBackPublicId(String documentBackPublicId) {
+        this.documentBackPublicId = documentBackPublicId;
+    }
+
+    public String getSelfiePublicId() {
+        return selfiePublicId;
+    }
+
+    public void setSelfiePublicId(String selfiePublicId) {
+        this.selfiePublicId = selfiePublicId;
     }
 }

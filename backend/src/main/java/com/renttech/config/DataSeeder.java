@@ -18,6 +18,7 @@ import com.renttech.modules.review.repository.ReviewRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import com.renttech.modules.equipment.service.StorageService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,10 +34,14 @@ public class DataSeeder implements CommandLineRunner {
     private final EquipmentImageRepository equipmentImageRepository;
     private final BookingRepository bookingRepository;
     private final ReviewRepository reviewRepository;
+    private final StorageService storageService;
+
+    private static final org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(DataSeeder.class);
 
     public DataSeeder(RoleRepository roleRepository, UserRepository userRepository, PasswordEncoder passwordEncoder,
                       EquipmentRepository equipmentRepository, EquipmentImageRepository equipmentImageRepository,
-                      BookingRepository bookingRepository, ReviewRepository reviewRepository) {
+                      BookingRepository bookingRepository, ReviewRepository reviewRepository,
+                      StorageService storageService) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -44,6 +49,7 @@ public class DataSeeder implements CommandLineRunner {
         this.equipmentImageRepository = equipmentImageRepository;
         this.bookingRepository = bookingRepository;
         this.reviewRepository = reviewRepository;
+        this.storageService = storageService;
     }
 
     @Override
@@ -55,16 +61,26 @@ public class DataSeeder implements CommandLineRunner {
         Role adminRole = roleRepository.findByName("ROLE_ADMIN")
                 .orElseGet(() -> roleRepository.save(Role.builder().name("ROLE_ADMIN").build()));
 
+        String adminEmail = System.getenv("ADMIN_EMAIL");
+        if (adminEmail == null || adminEmail.trim().isEmpty()) {
+            adminEmail = "admin@renttech.com";
+        }
+        String adminPassword = System.getenv("ADMIN_PASSWORD");
+        if (adminPassword == null || adminPassword.trim().isEmpty()) {
+            adminPassword = "Admin@123";
+        }
+
         // Seed a default admin user for role-based verification if not present
-        if (!userRepository.existsByEmail("admin@renttech.com")) {
+        if (!userRepository.existsByEmail(adminEmail)) {
             User admin = User.builder()
                     .fullName("Default Admin")
-                    .email("admin@renttech.com")
-                    .password(passwordEncoder.encode("admin123"))
+                    .email(adminEmail)
+                    .password(passwordEncoder.encode(adminPassword))
                     .role(adminRole)
                     .kycVerified(true)
                     .build();
             userRepository.save(admin);
+            logger.info("Auto-seeded admin account: {}", adminEmail);
         }
 
         // Seed a default regular user for verification if not present
@@ -80,7 +96,8 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         // Make sure existing seeded records are KYC verified
-        userRepository.findByEmail("admin@renttech.com").ifPresent(u -> {
+        final String finalAdminEmail = adminEmail;
+        userRepository.findByEmail(finalAdminEmail).ifPresent(u -> {
             if (!u.isKycVerified()) {
                 u.setKycVerified(true);
                 userRepository.save(u);
@@ -103,19 +120,19 @@ public class DataSeeder implements CommandLineRunner {
 
             // Seed 5 products (equipments) with photos and reviews
             Equipment eq1 = seedEquipment("Sony FX3 Cinema Camera", "Professional cinema line camera with full frame sensor, ideal for cinematic shoots and low light performance.", "Cameras", "Sony", "FX3", "Like New", new BigDecimal("2500.0"), new BigDecimal("10000.0"), "Gandhipuram", 11.0168, 76.9558, rajesh);
-            seedImage(eq1, "sony_fx3_seed.jpg", "image/jpeg", "uploads/equipment/sony_fx3_seed.jpg", 154200L);
+            seedImage(eq1, "sony_fx3_seed.jpg", "image/jpeg", "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80", 154200L);
 
             Equipment eq2 = seedEquipment("DJI Mavic 3 Pro Drone", "Flagship triple-camera system drone, 43 min flight time, omnidirectional obstacle sensing.", "Drones", "DJI", "Mavic 3 Pro", "Like New", new BigDecimal("3000.0"), new BigDecimal("15000.0"), "Peelamedu", 11.0269, 77.0105, priya);
-            seedImage(eq2, "dji_mavic_3_seed.jpg", "image/jpeg", "uploads/equipment/dji_mavic_3_seed.jpg", 204800L);
+            seedImage(eq2, "dji_mavic_3_seed.jpg", "image/jpeg", "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80", 204800L);
 
             Equipment eq3 = seedEquipment("Canon RF 24-70mm f/2.8L Lens", "Versatile zoom lens with fast f/2.8 constant aperture, image stabilization, L-series optical quality.", "Lenses", "Canon", "RF 24-70mm f/2.8L", "New", new BigDecimal("1200.0"), new BigDecimal("5000.0"), "RS Puram", 11.0065, 76.9452, vikram);
-            seedImage(eq3, "canon_24_70_seed.jpg", "image/jpeg", "uploads/equipment/canon_24_70_seed.jpg", 112000L);
+            seedImage(eq3, "canon_24_70_seed.jpg", "image/jpeg", "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=800&q=80", 112000L);
 
             Equipment eq4 = seedEquipment("Aputure Amaran 200d LED Light", "Ultra-bright 200W daylight point-source LED light with Bowens mount, wireless app control.", "Lighting", "Aputure", "Amaran 200d", "Good", new BigDecimal("800.0"), new BigDecimal("3000.0"), "Ramanathapuram", 10.9984, 76.9844, ananya);
-            seedImage(eq4, "aputure_200d_seed.jpg", "image/jpeg", "uploads/equipment/aputure_200d_seed.jpg", 98500L);
+            seedImage(eq4, "aputure_200d_seed.jpg", "image/jpeg", "https://images.unsplash.com/photo-1563206767-5b18f218e8de?auto=format&fit=crop&w=800&q=80", 98500L);
 
             Equipment eq5 = seedEquipment("Rode Rodecaster Pro II Audio Mixer", "Integrated audio production studio for podcasters and streamers, with high-gain Revolution preamps.", "Audio", "Rode", "Rodecaster Pro II", "Like New", new BigDecimal("1500.0"), new BigDecimal("8000.0"), "Saravanampatti", 11.0784, 76.9944, karthik);
-            seedImage(eq5, "rodecaster_pro_seed.jpg", "image/jpeg", "uploads/equipment/rodecaster_pro_seed.jpg", 132400L);
+            seedImage(eq5, "rodecaster_pro_seed.jpg", "image/jpeg", "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=800&q=80", 132400L);
 
             // Seed Bookings and Reviews
             seedBookingAndReview(eq1, priya, rajesh, 5, "Excellent camera! Clean sensor, high dynamic range, and the low-light performance is stellar. Rajesh was very cooperative.", "Great renter. Priya took perfect care of the camera and returned it on time.");
@@ -167,11 +184,35 @@ public class DataSeeder implements CommandLineRunner {
         return equipmentRepository.save(eq);
     }
 
-    private void seedImage(Equipment equipment, String fileName, String contentType, String filePath, Long fileSize) {
+    private void seedImage(Equipment equipment, String fileName, String contentType, String fallbackUrl, Long fileSize) {
+        String filePath = fallbackUrl;
+        String publicId = "seed_" + fileName.replace(".", "_");
+
+        // Look for the local seed file
+        java.io.File localFile = new java.io.File("uploads/equipment/" + fileName);
+        if (!localFile.exists()) {
+            localFile = new java.io.File("backend/uploads/equipment/" + fileName);
+        }
+
+        if (localFile.exists() && localFile.isFile()) {
+            try {
+                // Upload to Cloudinary using StorageService java.io.File overload
+                String uploadResult = storageService.storeFile(localFile, "equipment/" + equipment.getId());
+                String[] parts = uploadResult.split(";");
+                filePath = parts[0];
+                publicId = parts[1];
+                logger.info("Successfully uploaded local seed file '{}' to Cloudinary: {}", fileName, filePath);
+            } catch (Exception e) {
+                logger.error("Failed to upload local seed file '{}' to Cloudinary, using fallback: {}", fileName, e.getMessage());
+            }
+        } else {
+            logger.info("Local seed file '{}' not found, using fallback URL: {}", fileName, filePath);
+        }
+
         EquipmentImage img = new EquipmentImage(
                 null,
                 equipment,
-                fileName,
+                publicId,
                 fileName,
                 contentType,
                 filePath,

@@ -6,6 +6,7 @@ import StarRating from '../components/StarRating';
 import ReviewCard from '../components/ReviewCard';
 import KYCModal from '../components/KYCModal';
 import { Calendar, ChevronLeft, ChevronRight, MapPin, ShieldCheck, CheckCircle2, AlertTriangle, MessageSquare, ImageIcon } from 'lucide-react';
+import { resolveImageUrl } from '../api/imageHelper';
 
 const EquipmentDetails = () => {
   const { id } = useParams();
@@ -157,7 +158,7 @@ const EquipmentDetails = () => {
   }
 
   const hasImages = equipment.imageUrls && equipment.imageUrls.length > 0;
-  const imageList = hasImages ? equipment.imageUrls.map(url => `http://localhost:8080${url}`) : [];
+  const imageList = hasImages ? equipment.imageUrls.map(url => resolveImageUrl(url, 1000)) : [];
 
   return (
     <div className="space-y-6 font-sans">

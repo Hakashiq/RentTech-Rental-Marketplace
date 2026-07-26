@@ -29,12 +29,18 @@ public class EquipmentService {
     private final EquipmentRepository equipmentRepository;
     private final UserRepository userRepository;
     private final EquipmentMapper equipmentMapper;
+    private final com.renttech.modules.equipment.repository.EquipmentImageRepository equipmentImageRepository;
+    private final StorageService storageService;
 
     public EquipmentService(EquipmentRepository equipmentRepository, UserRepository userRepository,
-                            EquipmentMapper equipmentMapper) {
+                            EquipmentMapper equipmentMapper,
+                            com.renttech.modules.equipment.repository.EquipmentImageRepository equipmentImageRepository,
+                            StorageService storageService) {
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
         this.equipmentMapper = equipmentMapper;
+        this.equipmentImageRepository = equipmentImageRepository;
+        this.storageService = storageService;
     }
 
     @Transactional
@@ -102,6 +108,17 @@ public class EquipmentService {
 
         if (!equipment.getOwner().getEmail().equals(email)) {
             throw new UnauthorizedEquipmentAccessException("You do not have permission to delete this equipment listing");
+        }
+
+        // Delete all images from Cloudinary and clear DB records to prevent orphans
+        List<com.renttech.modules.equipment.entity.EquipmentImage> images = equipmentImageRepository.findByEquipmentId(id);
+        for (com.renttech.modules.equipment.entity.EquipmentImage image : images) {
+            try {
+                storageService.deleteFile(image.getFilePath());
+                equipmentImageRepository.delete(image);
+            } catch (Exception e) {
+                logger.error("Failed to delete Cloudinary asset '{}' for deleted equipment: {}", image.getFilePath(), e.getMessage());
+            }
         }
 
         // Rule: Soft Delete listing. Mark as INACTIVE & deleted = true

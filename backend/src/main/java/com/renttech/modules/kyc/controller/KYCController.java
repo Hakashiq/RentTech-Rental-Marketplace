@@ -59,7 +59,7 @@ public class KYCController {
             @PathVariable String filename,
             @AuthenticationPrincipal String adminEmail) {
         
-        org.springframework.core.io.Resource resource = kycService.loadKYCDocumentAsResource(userId, filename, adminEmail);
+        org.springframework.core.io.Resource resource = kycService.loadKYCDocumentAsResource(filename, adminEmail);
         
         String contentType = "application/octet-stream";
         if (filename.toLowerCase().endsWith(".pdf")) {

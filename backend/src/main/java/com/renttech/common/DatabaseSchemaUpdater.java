@@ -1,5 +1,7 @@
 package com.renttech.common;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -7,6 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class DatabaseSchemaUpdater implements CommandLineRunner {
 
+    private static final Logger logger = LoggerFactory.getLogger(DatabaseSchemaUpdater.class);
     private final JdbcTemplate jdbcTemplate;
 
     public DatabaseSchemaUpdater(JdbcTemplate jdbcTemplate) {
@@ -16,7 +19,7 @@ public class DatabaseSchemaUpdater implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         try {
-            System.out.println("Checking and updating database ENUM column definitions...");
+            logger.info("Checking and updating database ENUM column definitions...");
             
             // Alter bookings status column to support PAYMENT_PENDING and CONFIRMED
             jdbcTemplate.execute("ALTER TABLE bookings MODIFY COLUMN booking_status " +
@@ -26,6 +29,17 @@ public class DatabaseSchemaUpdater implements CommandLineRunner {
             jdbcTemplate.execute("ALTER TABLE notifications MODIFY COLUMN notification_type " +
                     "ENUM('BOOKING_CREATED','BOOKING_ACCEPTED','BOOKING_REJECTED','BOOKING_CANCELLED','KYC_APPROVED','KYC_REJECTED','REVIEW_RECEIVED','SYSTEM','CHAT_MESSAGE','WELCOME','PAYMENT_SUCCESS','DEPOSIT_REFUNDED','USER_SUSPENDED','KYC_SUBMITTED','HIGH_RISK_USER','FAILED_PAYMENTS','INVESTIGATION_ALERT','CRITICAL_ERROR') NOT NULL");
             
+            // Add Cloudinary public ID columns to kyc_verifications
+            try {
+                jdbcTemplate.execute("ALTER TABLE kyc_verifications ADD COLUMN document_front_public_id VARCHAR(255)");
+            } catch (Exception ignored) {}
+            try {
+                jdbcTemplate.execute("ALTER TABLE kyc_verifications ADD COLUMN document_back_public_id VARCHAR(255)");
+            } catch (Exception ignored) {}
+            try {
+                jdbcTemplate.execute("ALTER TABLE kyc_verifications ADD COLUMN selfie_public_id VARCHAR(255)");
+            } catch (Exception ignored) {}
+
             // Create email_logs table
             jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS email_logs (" +
                     "id BIGINT AUTO_INCREMENT PRIMARY KEY," +
@@ -39,9 +53,9 @@ public class DatabaseSchemaUpdater implements CommandLineRunner {
                     "INDEX (delivery_status)" +
                     ")");
 
-            System.out.println("Database ENUM column definitions and email_logs table updated successfully!");
+            logger.info("Database ENUM column definitions and email_logs table updated successfully!");
         } catch (Exception e) {
-            System.err.println("Failed to alter database ENUM columns or create email_logs table: " + e.getMessage());
+            logger.error("Failed to alter database ENUM columns or create email_logs table: {}", e.getMessage());
             // In case table or database does not exist yet during initial boot, ignore and Hibernate will create it.
         }
     }

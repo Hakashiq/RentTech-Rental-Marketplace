@@ -31,6 +31,15 @@ public class KYCVerification {
     @Column(name = "selfie_path")
     private String selfiePath;
 
+    @Column(name = "document_front_public_id")
+    private String documentFrontPublicId;
+
+    @Column(name = "document_back_public_id")
+    private String documentBackPublicId;
+
+    @Column(name = "selfie_public_id")
+    private String selfiePublicId;
+
     @Column(name = "document_front_original_name")
     private String documentFrontOriginalName;
 
@@ -142,6 +151,30 @@ public class KYCVerification {
 
     public void setSelfiePath(String selfiePath) {
         this.selfiePath = selfiePath;
+    }
+
+    public String getDocumentFrontPublicId() {
+        return documentFrontPublicId;
+    }
+
+    public void setDocumentFrontPublicId(String documentFrontPublicId) {
+        this.documentFrontPublicId = documentFrontPublicId;
+    }
+
+    public String getDocumentBackPublicId() {
+        return documentBackPublicId;
+    }
+
+    public void setDocumentBackPublicId(String documentBackPublicId) {
+        this.documentBackPublicId = documentBackPublicId;
+    }
+
+    public String getSelfiePublicId() {
+        return selfiePublicId;
+    }
+
+    public void setSelfiePublicId(String selfiePublicId) {
+        this.selfiePublicId = selfiePublicId;
     }
 
     public String getDocumentFrontOriginalName() {

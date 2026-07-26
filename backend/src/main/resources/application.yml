@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: dev
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   application:
     name: renttech
   servlet:
@@ -8,16 +8,43 @@ spring:
       max-file-size: 5MB
       max-request-size: 5MB
   mail:
-    host: ${SMTP_HOST:localhost}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USERNAME:}
-    password: ${SMTP_PASSWORD:}
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
-          auth: ${SMTP_AUTH:false}
+          auth: ${SPRING_MAIL_AUTH:false}
           starttls:
-            enable: ${SMTP_STARTTLS:false}
+            enable: ${SPRING_MAIL_STARTTLS:false}
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: ${ERROR_INCLUDE_STACKTRACE:never}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:9a4f2c8d3b7a1e5f8g0h2i4j6k8l0m2n4o6p8q0r2s4t6u8v0w2x4y6z8A0B2C4D}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
+renttech:
+  admin:
+    email: ${ADMIN_EMAIL:admin@renttech.com}
+  frontend:
+    url: ${FRONTEND_URL:http://localhost:5173}
 
 springdoc:
   api-docs:
@@ -25,8 +52,4 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: alpha
-
-renttech:
-  admin:
-    email: ${ADMIN_EMAIL:admin@renttech.com}
 

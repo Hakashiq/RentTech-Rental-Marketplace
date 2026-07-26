@@ -24,6 +24,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtUtils jwtUtils;
 
+    @org.springframework.beans.factory.annotation.Value("${renttech.frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     public WebSocketConfig(JwtUtils jwtUtils) {
         this.jwtUtils = jwtUtils;
     }
@@ -37,7 +40,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOrigins("http://localhost:5173")
+                .setAllowedOrigins(frontendUrl, "http://localhost:5173")
                 .withSockJS();
     }
 

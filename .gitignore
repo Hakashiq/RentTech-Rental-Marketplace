@@ -25,3 +25,11 @@ pnpm-debug.log*
 # System Files
 .DS_Store
 Thumbs.db
+
+# Secrets and Environment Variables
+.env
+.env.production
+.env.local
+*.env
+uploads/
+secure-storage/

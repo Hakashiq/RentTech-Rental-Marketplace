@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import client from '../api/client';
 import KYCAlertBanner from '../components/KYCAlertBanner';
 import { Search, MapPin, Grid, SlidersHorizontal, Image as ImageIcon } from 'lucide-react';
+import { resolveImageUrl } from '../api/imageHelper';
 
 const BrowseCatalog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -272,7 +273,7 @@ const BrowseCatalog = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {equipmentList.map((eq) => {
               const hasImages = eq.imageUrls && eq.imageUrls.length > 0;
-              const imageUrl = hasImages ? `http://localhost:8080${eq.imageUrls[0]}` : null;
+              const imageUrl = hasImages ? resolveImageUrl(eq.imageUrls[0], 500) : null;
 
               return (
                 <div key={eq.id} className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-stitch-sm hover:shadow-stitch-md hover:border-slate-350 transition-all flex flex-col group">

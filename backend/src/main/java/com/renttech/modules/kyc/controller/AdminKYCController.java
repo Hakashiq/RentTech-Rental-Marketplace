@@ -86,47 +86,43 @@ public class AdminKYCController {
         // That means this endpoint is strictly Admin-only, or owner-user can access their own.
         // Since it is mapped under `/admin/kyc/...`, we gate it to ROLE_ADMIN.
         
-        String filePathString;
+        String publicId;
+        String originalFileName;
         if (fileType.equalsIgnoreCase("front")) {
-            filePathString = kyc.getDocumentFrontPath();
+            publicId = kyc.getDocumentFrontPublicId();
+            originalFileName = kyc.getDocumentFrontOriginalName();
         } else if (fileType.equalsIgnoreCase("back")) {
-            filePathString = kyc.getDocumentBackPath();
+            publicId = kyc.getDocumentBackPublicId();
+            originalFileName = kyc.getDocumentBackOriginalName();
         } else if (fileType.equalsIgnoreCase("selfie")) {
-            filePathString = kyc.getSelfiePath();
+            publicId = kyc.getSelfiePublicId();
+            originalFileName = kyc.getSelfieOriginalName();
         } else {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
 
-        if (filePathString == null) {
+        if (publicId == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        Path path = Paths.get("secure-storage", "kyc", String.valueOf(kyc.getUserId()), filePathString);
-        File file = path.toFile();
-        if (!file.exists()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
-        Resource resource = new FileSystemResource(file);
+        Resource resource = kycService.loadKYCDocumentAsResource(publicId, callerEmail);
         
-        // Detect MIME Type
-        String contentType = Files.probeContentType(path);
-        if (contentType == null) {
-            String fileName = file.getName().toLowerCase();
-            if (fileName.endsWith(".pdf")) {
+        // Detect MIME Type from original file name
+        String contentType = "application/octet-stream";
+        if (originalFileName != null) {
+            String fileNameLower = originalFileName.toLowerCase();
+            if (fileNameLower.endsWith(".pdf")) {
                 contentType = "application/pdf";
-            } else if (fileName.endsWith(".png")) {
+            } else if (fileNameLower.endsWith(".png")) {
                 contentType = "image/png";
-            } else if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")) {
+            } else if (fileNameLower.endsWith(".jpg") || fileNameLower.endsWith(".jpeg")) {
                 contentType = "image/jpeg";
-            } else {
-                contentType = "application/octet-stream";
             }
         }
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + file.getName() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + (originalFileName != null ? originalFileName : "document") + "\"")
                 .body(resource);
     }
 }

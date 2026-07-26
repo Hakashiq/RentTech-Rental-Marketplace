@@ -4,11 +4,22 @@ import com.renttech.modules.equipment.dto.EquipmentRequest;
 import com.renttech.modules.equipment.dto.EquipmentResponse;
 import com.renttech.modules.equipment.entity.AvailabilityStatus;
 import com.renttech.modules.equipment.entity.Equipment;
+import com.renttech.modules.equipment.entity.EquipmentImage;
+import com.renttech.modules.equipment.repository.EquipmentImageRepository;
 import com.renttech.modules.user.entity.User;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Component
 public class EquipmentMapper {
+
+    private final EquipmentImageRepository equipmentImageRepository;
+
+    public EquipmentMapper(EquipmentImageRepository equipmentImageRepository) {
+        this.equipmentImageRepository = equipmentImageRepository;
+    }
 
     public Equipment toEntity(EquipmentRequest request, User owner) {
         if (request == null) {
@@ -47,6 +58,16 @@ public class EquipmentMapper {
             return null;
         }
 
+        List<String> imageUrls = equipmentImageRepository.findByEquipmentId(entity.getId()).stream()
+                .map(img -> {
+                    String path = img.getFilePath();
+                    if (path != null && !path.startsWith("/")) {
+                        return "/" + path;
+                    }
+                    return path;
+                })
+                .collect(Collectors.toList());
+
         return EquipmentResponse.builder()
                 .id(entity.getId())
                 .title(entity.getTitle())
@@ -69,6 +90,7 @@ public class EquipmentMapper {
                 .ownerTotalReviews(entity.getOwner().getTotalReviews())
                 .latitude(entity.getLatitude())
                 .longitude(entity.getLongitude())
+                .imageUrls(imageUrls)
                 .build();
     }
 }

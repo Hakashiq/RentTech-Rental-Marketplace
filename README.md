@@ -60,3 +60,17 @@ See **[walkthrough.md](file:///C:/Users/Dell/.gemini/antigravity/brain/5ff984e3-
 9: Login as User B -> click "Complete" -> status transitions to COMPLETED.
 10: Login as Admin -> click "Refund Deposit" in Payments Console -> deposit returned and notifications fired.
 11: Login as User B -> leave a 5-star review rating -> aggregates adjust.
+
+---
+
+## ☁️ Production Cloud Architecture
+
+In production, the application is deployed as a high-availability monolith:
+- **Frontend**: Deployed to **Render Static Sites** (compiled React client, cached and distributed globally over CDN).
+- **Backend**: Deployed to **Render Web Services** (Spring Boot REST APIs, WebSocket messaging engine).
+- **Database**: Hosted on an external cloud MySQL provider (e.g. AWS RDS or Aiven).
+- **Storage**: **Cloudinary CDN** (Equipment images, KYC documents and user avatars uploaded directly, using authenticated signatures for secure assets).
+- **Security Gating**: Automatic environment variable verification on application startup.
+
+For complete step-by-step production deployment commands and configuration checklists, see **[DEPLOYMENT.md](file:///D:/Antigravity/renttech/DEPLOYMENT.md)**.
+

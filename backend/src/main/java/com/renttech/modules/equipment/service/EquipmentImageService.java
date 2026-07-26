@@ -74,15 +74,17 @@ public class EquipmentImageService {
 
         try {
             String subDirectory = "equipment/" + equipmentId;
-            String uniqueFileName = storageService.storeFile(file, subDirectory);
-            String filePath = "uploads/" + subDirectory + "/" + uniqueFileName;
+            String uploadResult = storageService.storeFile(file, subDirectory);
+            String[] parts = uploadResult.split(";");
+            String secureUrl = parts[0];
+            String publicId = parts[1];
 
             EquipmentImage image = EquipmentImage.builder()
                     .equipment(equipment)
-                    .fileName(uniqueFileName)
+                    .fileName(publicId)
                     .originalFileName(file.getOriginalFilename())
                     .contentType(contentType)
-                    .filePath(filePath)
+                    .filePath(secureUrl)
                     .fileSize(file.getSize())
                     .uploadedAt(LocalDateTime.now())
                     .build();
@@ -91,7 +93,7 @@ public class EquipmentImageService {
             return equipmentImageMapper.toResponse(savedImage);
 
         } catch (IOException e) {
-            throw new ImageUploadException("Failed to store image file on local storage: " + e.getMessage());
+            throw new ImageUploadException("Failed to store image file on Cloudinary: " + e.getMessage());
         }
     }
 
@@ -110,12 +112,12 @@ public class EquipmentImageService {
         }
 
         try {
-            // Delete physical file
-            storageService.deleteFile(image.getFilePath());
+            // Delete file on Cloudinary
+            storageService.deleteFile(image.getFilePath() + ";" + image.getFileName());
             // Delete record
             equipmentImageRepository.delete(image);
         } catch (IOException e) {
-            throw new ImageUploadException("Failed to delete physical file from local storage: " + e.getMessage());
+            throw new ImageUploadException("Failed to delete file from Cloudinary: " + e.getMessage());
         }
     }
 

@@ -14,7 +14,10 @@ const PaymentFailure = () => {
   const [simulateStatus, setSimulateStatus] = useState('SUCCESS');
 
   useEffect(() => {
-    if (!paymentId) return;
+    if (!paymentId) {
+      setLoading(false);
+      return;
+    }
 
     const fetchPayment = async () => {
       try {
@@ -102,7 +105,7 @@ const PaymentFailure = () => {
             </div>
           </div>
           
-          <div className="border-t border-slate-200/60 pt-3 flex justify-between items-center text-xs font-semibold text-slate-505">
+          <div className="border-t border-slate-200/60 pt-3 flex justify-between items-center text-xs font-semibold text-slate-500">
             <span>Failed Reference</span>
             <span className="font-mono text-slate-800">{payment.transactionReference}</span>
           </div>
@@ -110,10 +113,10 @@ const PaymentFailure = () => {
 
         {/* Retry controls with simulation outcome selector */}
         <div className="bg-blue-50/20 border border-blue-100 p-4.5 rounded-xl text-left space-y-3.5">
-          <h4 className="text-xs font-bold text-blue-805 uppercase tracking-wider">Retry Payment Simulator</h4>
+          <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider">Retry Payment Simulator</h4>
           
           <div className="flex gap-4">
-            <label className="flex items-center gap-2 text-xs font-bold text-slate-805 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
               <input
                 type="radio"
                 name="retrySimulateStatus"
@@ -125,7 +128,7 @@ const PaymentFailure = () => {
               Simulate SUCCESS
             </label>
             
-            <label className="flex items-center gap-2 text-xs font-bold text-slate-805 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
               <input
                 type="radio"
                 name="retrySimulateStatus"
@@ -143,7 +146,7 @@ const PaymentFailure = () => {
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <Link
             to="/my-bookings"
-            className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-705 border border-slate-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center transition-all"
+            className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center transition-all"
           >
             Go to My Bookings
           </Link>

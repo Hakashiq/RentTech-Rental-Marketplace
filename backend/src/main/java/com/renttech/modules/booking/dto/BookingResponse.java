@@ -17,7 +17,9 @@ public class BookingResponse {
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal totalPrice;
+    private BigDecimal equipmentSecurityDeposit;
     private String bookingStatus;
+    private boolean hasReviewed;
     private String checkInPhotoPath;
     private String checkOutPhotoPath;
     private LocalDateTime createdAt;
@@ -144,6 +146,22 @@ public class BookingResponse {
         this.totalPrice = totalPrice;
     }
 
+    public BigDecimal getEquipmentSecurityDeposit() {
+        return equipmentSecurityDeposit;
+    }
+
+    public void setEquipmentSecurityDeposit(BigDecimal equipmentSecurityDeposit) {
+        this.equipmentSecurityDeposit = equipmentSecurityDeposit;
+    }
+
+    public boolean isHasReviewed() {
+        return hasReviewed;
+    }
+
+    public void setHasReviewed(boolean hasReviewed) {
+        this.hasReviewed = hasReviewed;
+    }
+
     public String getBookingStatus() {
         return bookingStatus;
     }
@@ -202,7 +220,9 @@ public class BookingResponse {
         private LocalDate startDate;
         private LocalDate endDate;
         private BigDecimal totalPrice;
+        private BigDecimal equipmentSecurityDeposit;
         private String bookingStatus;
+        private boolean hasReviewed;
         private String checkInPhotoPath;
         private String checkOutPhotoPath;
         private LocalDateTime createdAt;
@@ -268,6 +288,16 @@ public class BookingResponse {
             return this;
         }
 
+        public BookingResponseBuilder equipmentSecurityDeposit(BigDecimal equipmentSecurityDeposit) {
+            this.equipmentSecurityDeposit = equipmentSecurityDeposit;
+            return this;
+        }
+
+        public BookingResponseBuilder hasReviewed(boolean hasReviewed) {
+            this.hasReviewed = hasReviewed;
+            return this;
+        }
+
         public BookingResponseBuilder bookingStatus(String bookingStatus) {
             this.bookingStatus = bookingStatus;
             return this;
@@ -294,9 +324,12 @@ public class BookingResponse {
         }
 
         public BookingResponse build() {
-            return new BookingResponse(id, equipmentId, equipmentTitle, renterId, renterEmail, renterName,
+            BookingResponse response = new BookingResponse(id, equipmentId, equipmentTitle, renterId, renterEmail, renterName,
                     ownerId, ownerEmail, ownerName, startDate, endDate, totalPrice, bookingStatus,
                     checkInPhotoPath, checkOutPhotoPath, createdAt, updatedAt);
+            response.setEquipmentSecurityDeposit(equipmentSecurityDeposit);
+            response.setHasReviewed(hasReviewed);
+            return response;
         }
     }
 }

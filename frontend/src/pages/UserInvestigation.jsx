@@ -80,13 +80,13 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
   const renderRiskBadge = (level) => {
     switch (level) {
       case 'HIGH':
-        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-100 text-red-850 border border-red-200">High Risk</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-100 text-red-800 border border-red-200">High Risk</span>;
       case 'MEDIUM':
-        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-100 text-amber-850 border border-amber-200">Medium Risk</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200">Medium Risk</span>;
       case 'LOW':
-        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-100 text-blue-850 border border-blue-200">Low Risk</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-100 text-blue-800 border border-blue-200">Low Risk</span>;
       default:
-        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-100 text-emerald-850 border border-emerald-200">No Issues</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200">No Issues</span>;
     }
   };
 
@@ -158,11 +158,11 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
               </div>
               <div className="flex gap-4 border-t border-slate-100 pt-3">
                 <div>
-                  <span className="text-xs text-slate-450 block font-normal">KYC Verification</span>
+                  <span className="text-xs text-slate-500 block font-normal">KYC Verification</span>
                   <span className={`text-xs font-bold ${profile.kycStatus === 'APPROVED' ? 'text-emerald-600' : 'text-slate-500'}`}>{profile.kycStatus}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-450 block font-normal">Account Status</span>
+                  <span className="text-xs text-slate-500 block font-normal">Account Status</span>
                   <span className={`text-xs font-bold ${profile.accountStatus === 'ACTIVE' ? 'text-emerald-600' : 'text-red-600'}`}>{profile.accountStatus}</span>
                 </div>
               </div>
@@ -178,7 +178,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
 
             <div className="space-y-3 pt-2">
               {riskReport.reasons.length === 0 ? (
-                <div className="bg-emerald-50 border border-emerald-100 text-emerald-805 p-3.5 rounded-lg text-xs font-semibold flex gap-2">
+                <div className="bg-emerald-50 border border-emerald-100 text-emerald-800 p-3.5 rounded-lg text-xs font-semibold flex gap-2">
                   <Info className="h-4 w-4 shrink-0" />
                   <span>No security issues or suspicious rule violations were triggered. This user matches standard activity boundaries.</span>
                 </div>
@@ -232,17 +232,17 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-stitch-sm">
               <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Total Equipment</span>
               <p className="text-2xl font-extrabold text-slate-900 mt-1">{equipmentStats.totalListings}</p>
-              <span className="text-[10px] text-slate-450 mt-1 block font-medium">Avail: {equipmentStats.available} | Rent: {equipmentStats.rented}</span>
+              <span className="text-[10px] text-slate-500 mt-1 block font-medium">Avail: {equipmentStats.available} | Rent: {equipmentStats.rented}</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-stitch-sm">
               <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Total Bookings</span>
               <p className="text-2xl font-extrabold text-slate-900 mt-1">{bookings.length}</p>
-              <span className="text-[10px] text-slate-450 mt-1 block font-medium">Rented and Received</span>
+              <span className="text-[10px] text-slate-500 mt-1 block font-medium">Rented and Received</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-stitch-sm">
               <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Payments Logged</span>
               <p className="text-2xl font-extrabold text-slate-900 mt-1">{payments.length}</p>
-              <span className="text-[10px] text-slate-450 mt-1 block font-medium">Completed and Pending</span>
+              <span className="text-[10px] text-slate-500 mt-1 block font-medium">Completed and Pending</span>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-stitch-sm">
               <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Average Rating</span>
@@ -250,7 +250,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <p className="text-2xl font-extrabold text-slate-900">{reviewStats.averageRating.toFixed(1)}</p>
                 <Star className="h-4.5 w-4.5 text-yellow-500 fill-current" />
               </div>
-              <span className="text-[10px] text-slate-450 mt-1 block font-medium">From {reviewStats.totalReviews} reviews</span>
+              <span className="text-[10px] text-slate-500 mt-1 block font-medium">From {reviewStats.totalReviews} reviews</span>
             </div>
           </div>
 
@@ -270,7 +270,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`pb-3 text-sm font-semibold border-b-2 transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                    activeTab === tab.id ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-650'
+                    activeTab === tab.id ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-400 hover:text-slate-600'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -288,7 +288,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Audit activity timeline</h3>
                 
                 {timeline.length === 0 ? (
-                  <p className="text-slate-450 text-center py-12 text-sm font-medium">No system log actions recorded.</p>
+                  <p className="text-slate-500 text-center py-12 text-sm font-medium">No system log actions recorded.</p>
                 ) : (
                   <div className="relative border-l border-slate-200 pl-6 ml-3 space-y-8 py-2">
                     {timeline.map((event, idx) => (
@@ -302,7 +302,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                           <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">
                             {new Date(event.timestamp).toLocaleString()}
                           </span>
-                          <h4 className="font-extrabold text-slate-905 text-sm">{event.title}</h4>
+                          <h4 className="font-extrabold text-slate-900 text-sm">{event.title}</h4>
                           <p className="text-xs text-slate-500 font-medium">{event.description}</p>
                         </div>
                       </div>
@@ -317,7 +317,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Listed items ({equipmentList.length})</h3>
                 
                 {equipmentList.length === 0 ? (
-                  <p className="text-slate-455 text-center py-12 text-sm font-semibold">No equipment listings listed by this user.</p>
+                  <p className="text-slate-500 text-center py-12 text-sm font-semibold">No equipment listings listed by this user.</p>
                 ) : (
                   <div className="overflow-x-auto border border-slate-200 rounded-lg">
                     <table className="min-w-full divide-y divide-slate-200 text-sm font-semibold text-slate-700">
@@ -345,9 +345,9 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                             </td>
                             <td className="px-4 py-3">
                               {eq.deleted ? (
-                                <span className="text-red-650 font-bold text-xs bg-red-50 px-2 py-0.5 rounded">Deleted</span>
+                                <span className="text-red-600 font-bold text-xs bg-red-50 px-2 py-0.5 rounded">Deleted</span>
                               ) : (
-                                <span className="text-emerald-650 font-bold text-xs bg-emerald-50 px-2 py-0.5 rounded">Active</span>
+                                <span className="text-emerald-600 font-bold text-xs bg-emerald-50 px-2 py-0.5 rounded">Active</span>
                               )}
                             </td>
                           </tr>
@@ -364,7 +364,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Bookings logs ({bookings.length})</h3>
                 
                 {bookings.length === 0 ? (
-                  <p className="text-slate-455 text-center py-12 text-sm font-semibold">No bookings found for this user.</p>
+                  <p className="text-slate-500 text-center py-12 text-sm font-semibold">No bookings found for this user.</p>
                 ) : (
                   <div className="overflow-x-auto border border-slate-200 rounded-lg">
                     <table className="min-w-full divide-y divide-slate-200 text-sm font-semibold text-slate-700">
@@ -398,7 +398,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                             </td>
                             <td className="px-4 py-3">
                               <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold ${
-                                b.paymentStatus === 'SUCCESS' ? 'bg-emerald-50 text-emerald-750' : 'bg-slate-100 text-slate-550'
+                                b.paymentStatus === 'SUCCESS' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
                               }`}>{b.paymentStatus}</span>
                             </td>
                           </tr>
@@ -415,7 +415,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Payment transactions ({payments.length})</h3>
                 
                 {payments.length === 0 ? (
-                  <p className="text-slate-455 text-center py-12 text-sm font-semibold">No payment transactions found.</p>
+                  <p className="text-slate-500 text-center py-12 text-sm font-semibold">No payment transactions found.</p>
                 ) : (
                   <div className="overflow-x-auto border border-slate-200 rounded-lg">
                     <table className="min-w-full divide-y divide-slate-200 text-sm font-semibold text-slate-700">
@@ -436,7 +436,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                               <p className="text-[10px] text-slate-400 font-normal mt-0.5">{p.invoiceNumber}</p>
                             </td>
                             <td className="px-4 py-3 font-bold text-slate-900">₹{p.amount.toLocaleString('en-IN')}</td>
-                            <td className="px-4 py-3 text-slate-550">₹{p.deposit.toLocaleString('en-IN')}</td>
+                            <td className="px-4 py-3 text-slate-500">₹{p.deposit.toLocaleString('en-IN')}</td>
                             <td className="px-4 py-3">
                               <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold ${
                                 p.status === 'SUCCESS' ? 'bg-emerald-50 text-emerald-700' :
@@ -460,7 +460,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 border-b border-slate-100 pb-1.5">Reviews Received ({reviewsReceived.length})</h3>
                   {reviewsReceived.length === 0 ? (
-                    <p className="text-xs text-slate-450 font-medium py-3">No reviews received yet.</p>
+                    <p className="text-xs text-slate-500 font-medium py-3">No reviews received yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {reviewsReceived.map((rev) => (
@@ -484,11 +484,11 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <div className="pt-4">
                   <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 border-b border-slate-100 pb-1.5">Reviews Given ({reviewsGiven.length})</h3>
                   {reviewsGiven.length === 0 ? (
-                    <p className="text-xs text-slate-450 font-medium py-3">No reviews submitted yet.</p>
+                    <p className="text-xs text-slate-500 font-medium py-3">No reviews submitted yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {reviewsGiven.map((rev) => (
-                        <div key={rev.id} className="bg-slate-55 border border-slate-200 rounded-xl p-4 space-y-2">
+                        <div key={rev.id} className="bg-slate-100 border border-slate-200 rounded-xl p-4 space-y-2">
                           <div className="flex justify-between items-center text-xs">
                             <span className="font-bold text-slate-800">To: {rev.revieweeName}</span>
                             <span className="text-slate-400 font-normal">{new Date(rev.createdAt).toLocaleDateString()}</span>
@@ -512,7 +512,7 @@ const UserInvestigation = ({ userId, onBack, showToast }) => {
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Platform Notifications History ({notifications.length})</h3>
                 
                 {notifications.length === 0 ? (
-                  <p className="text-slate-455 text-center py-12 text-sm font-semibold">No platform notifications sent to this user.</p>
+                  <p className="text-slate-500 text-center py-12 text-sm font-semibold">No platform notifications sent to this user.</p>
                 ) : (
                   <div className="space-y-3.5">
                     {notifications.map((n) => (

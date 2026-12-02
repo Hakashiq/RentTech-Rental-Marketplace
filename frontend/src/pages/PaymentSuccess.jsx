@@ -11,7 +11,10 @@ const PaymentSuccess = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!paymentId) return;
+    if (!paymentId) {
+      setLoading(false);
+      return;
+    }
 
     const fetchPayment = async () => {
       try {
@@ -66,29 +69,29 @@ const PaymentSuccess = () => {
         {/* Transaction Summary Info */}
         <div className="bg-slate-50 border border-slate-200/60 rounded-xl p-4.5 text-left text-xs font-semibold space-y-3.5">
           <div className="flex justify-between items-center pb-2 border-b border-slate-200/60">
-            <span className="text-slate-450 uppercase tracking-wider font-extrabold">Transaction Reference</span>
-            <span className="font-mono text-slate-905 font-bold">{payment.transactionReference}</span>
+            <span className="text-slate-500 uppercase tracking-wider font-extrabold">Transaction Reference</span>
+            <span className="font-mono text-slate-900 font-bold">{payment.transactionReference}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-slate-450">Invoice Number</span>
+            <span className="text-slate-500">Invoice Number</span>
             <span className="text-slate-800 font-bold">{payment.invoiceNumber}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-slate-450">Rental Total (Paid)</span>
+            <span className="text-slate-500">Rental Total (Paid)</span>
             <span className="text-slate-800 font-bold">₹{payment.rentalAmount.toLocaleString('en-IN')}</span>
           </div>
 
           <div className="flex justify-between bg-emerald-50/40 p-2 rounded border border-emerald-100/50">
-            <span className="text-emerald-805 flex items-center gap-1 font-bold">
+            <span className="text-emerald-800 flex items-center gap-1 font-bold">
               Refundable Security Deposit <Shield className="h-3 w-3 text-emerald-600" />
             </span>
             <span className="text-slate-800 font-bold">₹{payment.securityDeposit.toLocaleString('en-IN')}</span>
           </div>
 
           <div className="flex justify-between items-baseline pt-2 border-t border-slate-200/60">
-            <span className="text-slate-455 font-bold uppercase tracking-wider">Total Charged</span>
+            <span className="text-slate-500 font-bold uppercase tracking-wider">Total Charged</span>
             <span className="text-base font-extrabold text-blue-600">₹{payment.grandTotal.toLocaleString('en-IN')}</span>
           </div>
         </div>
@@ -97,7 +100,7 @@ const PaymentSuccess = () => {
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <Link
             to={`/invoice/${payment.bookingId}`}
-            className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-705 border border-slate-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all"
+            className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all"
           >
             <FileText className="h-4.5 w-4.5 text-slate-500" /> View Invoice
           </Link>

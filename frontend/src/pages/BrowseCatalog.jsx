@@ -30,7 +30,15 @@ const BrowseCatalog = () => {
   const [locating, setLocating] = useState(false);
 
   const categories = ['Cameras', 'Lenses', 'Drones', 'Gimbals', 'Lighting', 'Audio', 'Accessories'];
-  const cities = ['Coimbatore', 'Peelamedu', 'Gandhipuram', 'RS Puram', 'Chennai', 'Bangalore'];
+  const cities = ['Coimbatore', 'Chennai', 'Bangalore'];
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category') || '';
+    const paramCity = searchParams.get('city') || '';
+    setCategory(paramCat);
+    setCity(paramCity);
+    setPage(0);
+  }, [searchParams]);
 
   const fetchEquipment = async () => {
     setLoading(true);
@@ -263,7 +271,7 @@ const BrowseCatalog = () => {
       ) : equipmentList.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-16 text-center shadow-stitch-sm">
           <ImageIcon className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-slate-850 mb-1">No equipment found</h3>
+          <h3 className="text-xl font-bold text-slate-800 mb-1">No equipment found</h3>
           <p className="text-slate-400 max-w-sm mx-auto text-sm">
             We couldn't find any listings matching your search filter options. Try expanding your search area or reset filters.
           </p>
@@ -276,7 +284,7 @@ const BrowseCatalog = () => {
               const imageUrl = hasImages ? resolveImageUrl(eq.imageUrls[0], 500) : null;
 
               return (
-                <div key={eq.id} className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-stitch-sm hover:shadow-stitch-md hover:border-slate-350 transition-all flex flex-col group">
+                <div key={eq.id} className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-stitch-sm hover:shadow-stitch-md hover:border-slate-300 transition-all flex flex-col group">
                   {/* Card Image */}
                   <div className="h-48 bg-slate-100 relative overflow-hidden flex items-center justify-center shrink-0 border-b border-slate-100">
                     {imageUrl ? (

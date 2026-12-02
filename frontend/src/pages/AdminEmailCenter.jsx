@@ -100,7 +100,7 @@ const AdminEmailCenter = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white border border-slate-200 p-6 rounded-xl shadow-stitch-sm gap-4">
         <div>
           <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">Platform Email Control Center</h2>
-          <p className="text-slate-450 text-sm font-semibold">Monitor SMTP outboxes, trace templates, and manually dispatch platform operational summaries.</p>
+          <p className="text-slate-500 text-sm font-semibold">Monitor SMTP outboxes, trace templates, and manually dispatch platform operational summaries.</p>
         </div>
         <button
           onClick={handleTriggerDailySummary}
@@ -192,7 +192,7 @@ const AdminEmailCenter = () => {
                         <td className="px-6 py-4 max-w-xs truncate text-slate-600">
                           {log.subject}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-slate-450 font-normal">
+                        <td className="px-6 py-4 whitespace-nowrap text-slate-500 font-normal">
                           {new Date(log.sentTime).toLocaleString()}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -227,7 +227,7 @@ const AdminEmailCenter = () => {
           {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="flex justify-between items-center bg-white border border-slate-200 px-6 py-4 rounded-xl shadow-stitch-sm text-sm font-semibold">
-              <span className="text-slate-450">Showing {logs.length} of {totalElements} logs</span>
+              <span className="text-slate-500">Showing {logs.length} of {totalElements} logs</span>
               <div className="flex gap-2">
                 <button
                   disabled={page === 0}
@@ -274,7 +274,7 @@ const AdminEmailCenter = () => {
                     {selectedLog.errorMessage && (
                       <>
                         <p className="font-semibold text-red-500 mt-2">Error Log Message</p>
-                        <p className="text-red-700 bg-red-50 border border-red-150 p-2.5 rounded font-mono break-words">{selectedLog.errorMessage}</p>
+                        <p className="text-red-700 bg-red-50 border border-red-200 p-2.5 rounded font-mono break-words">{selectedLog.errorMessage}</p>
                       </>
                     )}
                   </div>

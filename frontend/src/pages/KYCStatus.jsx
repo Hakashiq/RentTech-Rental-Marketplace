@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import client from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, ShieldAlert, Clock, AlertTriangle, FileText, CheckCircle2, ChevronRight } from 'lucide-react';
 
 const KYCStatus = () => {
+  const { user, refreshUser } = useAuth();
   const [kyc, setKyc] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -14,11 +16,19 @@ const KYCStatus = () => {
     try {
       const response = await client.get('/kyc/my');
       if (response.data && response.data.success) {
-        setKyc(response.data.data);
+        const kycData = response.data.data;
+        setKyc(kycData);
+        if (kycData?.status === 'APPROVED' && user && !user.kycVerified && refreshUser) {
+          refreshUser();
+        }
       }
     } catch (err) {
-      console.error('Failed to load KYC status:', err);
-      setError('Could not retrieve identity verification status.');
+      if (err.response?.status === 404) {
+        setKyc(null);
+      } else {
+        console.error('Failed to load KYC status:', err);
+        setError('Could not retrieve identity verification status.');
+      }
     } finally {
       setLoading(false);
     }
@@ -78,7 +88,7 @@ const KYCStatus = () => {
                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-1.5 leading-tight">
                     Identity Verified <CheckCircle2 className="h-4.5 w-4.5 text-accent-emerald-text" />
                   </h3>
-                  <p className="text-xs text-slate-450 mt-1 font-semibold">Your account is in good standing. All listing permissions unlocked.</p>
+                  <p className="text-xs text-slate-500 mt-1 font-semibold">Your account is in good standing. All listing permissions unlocked.</p>
                 </div>
               </>
             )}
@@ -90,7 +100,7 @@ const KYCStatus = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 leading-tight">Under Admin Review</h3>
-                  <p className="text-xs text-slate-450 mt-1 font-semibold">We are reviewing your submission. This usually takes under 24 hours.</p>
+                  <p className="text-xs text-slate-500 mt-1 font-semibold">We are reviewing your submission. This usually takes under 24 hours.</p>
                 </div>
               </>
             )}
@@ -102,7 +112,7 @@ const KYCStatus = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 leading-tight">Verification Rejected</h3>
-                  <p className="text-xs text-slate-450 mt-1 font-semibold">There was an issue verifying your documents. Please review reasons below.</p>
+                  <p className="text-xs text-slate-500 mt-1 font-semibold">There was an issue verifying your documents. Please review reasons below.</p>
                 </div>
               </>
             )}

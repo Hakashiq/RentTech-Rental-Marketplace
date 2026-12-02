@@ -32,7 +32,7 @@ const PaymentHistory = () => {
     <div className="space-y-6 font-sans">
       <div>
         <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">Payment History</h2>
-        <p className="text-sm text-slate-505">Review your past technology equipment rental payments and security deposit refunds.</p>
+        <p className="text-sm text-slate-500">Review your past technology equipment rental payments and security deposit refunds.</p>
       </div>
 
       {loading ? (
@@ -45,9 +45,9 @@ const PaymentHistory = () => {
         </div>
       ) : payments.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-16 text-center shadow-stitch-sm">
-          <CreditCard className="h-12 w-12 text-slate-350 mx-auto mb-4" />
+          <CreditCard className="h-12 w-12 text-slate-300 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-slate-800 mb-1">No payment transactions</h3>
-          <p className="text-slate-450 max-w-sm mx-auto text-sm">
+          <p className="text-slate-500 max-w-sm mx-auto text-sm">
             Once you make payments to rent equipment listings on the platform, your transaction receipt logs will appear here.
           </p>
         </div>
@@ -65,10 +65,10 @@ const PaymentHistory = () => {
                   <th scope="col" className="px-6 py-4 text-right">Invoice</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/60 text-sm text-slate-705 font-semibold">
+              <tbody className="divide-y divide-slate-200/60 text-sm text-slate-700 font-semibold">
                 {payments.map((pay) => (
                   <tr key={pay.id} className="hover:bg-slate-50/40 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-slate-505 font-normal">
+                    <td className="px-6 py-4 whitespace-nowrap text-slate-500 font-normal">
                       {new Date(pay.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -80,7 +80,7 @@ const PaymentHistory = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <p className="text-slate-900 font-extrabold">₹{pay.grandTotal.toLocaleString('en-IN')}</p>
-                        <p className="text-[10px] text-slate-455 font-normal mt-0.5">
+                        <p className="text-[10px] text-slate-500 font-normal mt-0.5">
                           Rent: ₹{pay.rentalAmount.toLocaleString('en-IN')} | Dep: ₹{pay.securityDeposit.toLocaleString('en-IN')}
                         </p>
                       </div>
@@ -101,13 +101,13 @@ const PaymentHistory = () => {
                       {(pay.paymentStatus === 'SUCCESS' || pay.paymentStatus === 'REFUNDED') ? (
                         <Link
                           to={`/invoice/${pay.bookingId}`}
-                          className="bg-slate-50 hover:bg-blue-650 hover:text-white border border-slate-200 hover:border-blue-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer shadow-sm"
+                          className="bg-slate-50 hover:bg-blue-600 hover:text-white border border-slate-200 hover:border-blue-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer shadow-sm"
                         >
                           <FileText className="h-3.5 w-3.5" /> Invoice
                         </Link>
                       ) : (
                         <Link
-                          to={`/checkout?bookingId=${pay.bookingId}`}
+                          to={`/payment/failure?paymentId=${pay.id}`}
                           className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer shadow-sm"
                         >
                           Retry <ArrowRight className="h-3.5 w-3.5" />

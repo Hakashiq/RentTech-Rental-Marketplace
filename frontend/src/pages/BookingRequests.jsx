@@ -82,8 +82,11 @@ const BookingRequests = () => {
     setIsReviewOpen(true);
   };
 
-  const handleReviewSubmitted = () => {
+  const handleReviewSubmitted = (reviewData) => {
     showToast('Review for renter submitted successfully!', 'success');
+    if (reviewData?.bookingId) {
+      setRequests(prev => prev.map(req => req.id === reviewData.bookingId ? { ...req, hasReviewed: true } : req));
+    }
   };
 
   return (
@@ -104,9 +107,9 @@ const BookingRequests = () => {
         </div>
       ) : requests.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-16 text-center shadow-stitch-sm">
-          <Calendar className="h-12 w-12 text-slate-350 mx-auto mb-4" />
+          <Calendar className="h-12 w-12 text-slate-300 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-slate-800 mb-1">No requests received yet</h3>
-          <p className="text-slate-450 max-w-sm mx-auto text-sm">
+          <p className="text-slate-500 max-w-sm mx-auto text-sm">
             Once other community members try to rent your equipment listings, their booking requests will appear here for review.
           </p>
         </div>
@@ -117,17 +120,19 @@ const BookingRequests = () => {
               
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-455 font-bold tracking-wider uppercase bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                  <span className="text-xs text-slate-500 font-bold tracking-wider uppercase bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                     Request #{req.id}
                   </span>
                   <span className={`inline-flex px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wide border ${
                     req.bookingStatus === 'PENDING' ? 'bg-accent-amber-bg text-accent-amber-text border-accent-amber-border/60' :
-                    req.bookingStatus === 'ACCEPTED' ? 'bg-accent-emerald-bg text-accent-emerald-text border-accent-emerald-border/60' :
-                    req.bookingStatus === 'COMPLETED' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                    req.bookingStatus === 'ACCEPTED' ? 'bg-slate-100 text-slate-700 border-slate-300' :
+                    req.bookingStatus === 'PAYMENT_PENDING' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                    req.bookingStatus === 'CONFIRMED' ? 'bg-accent-emerald-bg text-accent-emerald-text border-accent-emerald-border/60' :
+                    req.bookingStatus === 'COMPLETED' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
                     req.bookingStatus === 'REJECTED' ? 'bg-accent-rose-bg text-accent-rose-text border-accent-rose-border/60' :
                     'bg-slate-100 text-slate-500 border-slate-200'
                   }`}>
-                    {req.bookingStatus}
+                    {req.bookingStatus.replace('_', ' ')}
                   </span>
                 </div>
                 
@@ -137,7 +142,7 @@ const BookingRequests = () => {
                   </Link>
                 </h3>
 
-                <div className="text-xs text-slate-505 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
+                <div className="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
                   <span>Renter: <strong className="text-slate-700">{req.renterEmail}</strong></span>
                   <span>Start: <strong className="text-slate-700">{req.startDate}</strong></span>
                   <span>End: <strong className="text-slate-700">{req.endDate}</strong></span>
@@ -147,7 +152,7 @@ const BookingRequests = () => {
               {/* Price and Approvals Wrapper */}
               <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-6 border-t border-slate-100 pt-3 md:pt-0 md:border-transparent">
                 <div>
-                  <span className="text-xs text-slate-450 block font-semibold">Payout Price</span>
+                  <span className="text-xs text-slate-500 block font-semibold">Payout Price</span>
                   <span className="text-xl font-extrabold text-blue-600">₹{req.totalPrice}</span>
                 </div>
 
@@ -156,7 +161,7 @@ const BookingRequests = () => {
                     <>
                       <button
                         onClick={() => handleReject(req.id)}
-                        className="bg-slate-50 hover:bg-red-50 text-slate-650 hover:text-red-650 border border-slate-200 hover:border-red-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1 cursor-pointer"
+                        className="bg-slate-50 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1 cursor-pointer"
                         title="Reject Request"
                       >
                         <X className="h-4.5 w-4.5" /> <span className="hidden sm:inline">Reject</span>
@@ -173,9 +178,15 @@ const BookingRequests = () => {
                   )}
 
                   {req.bookingStatus === 'ACCEPTED' && (
+                    <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">
+                      Awaiting Renter Payment
+                    </span>
+                  )}
+
+                  {req.bookingStatus === 'CONFIRMED' && (
                     <button
                       onClick={() => handleCompleteBooking(req.id)}
-                      className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 p-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white p-2.5 rounded-lg text-sm font-bold shadow-md shadow-emerald-600/10 transition-all flex items-center gap-1.5 cursor-pointer"
                       title="Complete Rental"
                     >
                       <Check className="h-4.5 w-4.5" /> <span>Complete Rental</span>
@@ -183,13 +194,19 @@ const BookingRequests = () => {
                   )}
 
                   {req.bookingStatus === 'COMPLETED' && (
-                    <button
-                      onClick={() => openReviewForm(req)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white p-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
-                      title="Review Renter"
-                    >
-                      <MessageSquare className="h-4.5 w-4.5" /> <span>Review Renter</span>
-                    </button>
+                    !req.hasReviewed ? (
+                      <button
+                        onClick={() => openReviewForm(req)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white p-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/10 hover:shadow-blue-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                        title="Review Renter"
+                      >
+                        <MessageSquare className="h-4.5 w-4.5" /> <span>Review Renter</span>
+                      </button>
+                    ) : (
+                      <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-lg text-xs font-bold">
+                        Reviewed
+                      </span>
+                    )
                   )}
                 </div>
               </div>

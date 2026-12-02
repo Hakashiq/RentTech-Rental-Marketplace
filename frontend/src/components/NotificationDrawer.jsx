@@ -184,7 +184,7 @@ const NotificationDrawer = ({ isOpen, onClose, onUnreadChange }) => {
               <div className="flex flex-col items-center justify-center h-full py-16 px-6 text-center">
                 <CheckCircle2 className="h-12 w-12 text-slate-300 mb-3" />
                 <h3 className="text-base font-bold text-slate-800">You're all caught up</h3>
-                <p className="text-xs text-slate-450 mt-1 max-w-xs">
+                <p className="text-xs text-slate-500 mt-1 max-w-xs">
                   We'll let you know when updates about your rentals, bookings, or account status arrive.
                 </p>
               </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useForm } from 'react-hook-form';
-import { Camera, Mail, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Camera, Mail, Lock, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
   const { login } = useAuth();
@@ -15,6 +15,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
 
   const expiredSession = searchParams.get('expired') === 'true';
+  const registeredSuccess = searchParams.get('registered') === 'true';
 
   const onSubmit = async (data) => {
     setLoading(true);
@@ -51,6 +52,13 @@ const Login = () => {
         <div className="bg-white border border-slate-200/80 py-8 px-4 shadow-stitch-md sm:rounded-xl sm:px-10">
           
           {/* Info Alerts */}
+          {registeredSuccess && (
+            <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-lg flex items-center space-x-2 text-sm">
+              <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-emerald-600" />
+              <span className="font-medium">Account created successfully! Please sign in.</span>
+            </div>
+          )}
+
           {expiredSession && (
             <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-lg flex items-center space-x-2 text-sm">
               <AlertCircle className="h-4.5 w-4.5 shrink-0 text-amber-600" />

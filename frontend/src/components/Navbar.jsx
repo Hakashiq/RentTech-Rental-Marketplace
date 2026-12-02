@@ -62,20 +62,23 @@ const Navbar = () => {
 
             {user ? (
               <>
-                <Link to="/browse" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                <Link to="/browse" className="text-slate-600 hover:text-slate-900 px-2.5 py-2 rounded-md text-sm font-semibold transition-colors">
                   Browse
                 </Link>
-                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
-                  My Dashboard
+                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 px-2.5 py-2 rounded-md text-sm font-semibold transition-colors">
+                  Dashboard
                 </Link>
-                <Link to="/my-equipment" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
-                  <List className="h-4 w-4" /> My Equipment
+                <Link to="/my-equipment" className="text-slate-600 hover:text-slate-900 px-2.5 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <List className="h-4 w-4" /> My Gear
                 </Link>
-                <Link to="/my-bookings" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                <Link to="/my-bookings" className="text-slate-600 hover:text-slate-900 px-2.5 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
                   <CheckSquare className="h-4 w-4" /> Bookings
                 </Link>
-                <Link to="/dashboard" className="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
-                  <User className="h-4 w-4" /> Profile
+                <Link to="/chat" className="text-slate-600 hover:text-slate-900 px-2.5 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <MessageSquare className="h-4 w-4" /> Messages
+                </Link>
+                <Link to="/payments/my" className="text-slate-600 hover:text-slate-900 px-2.5 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <CreditCard className="h-4 w-4" /> Payments
                 </Link>
 
                 {user.role === 'ROLE_ADMIN' && (
@@ -157,7 +160,7 @@ const Navbar = () => {
               </button>
             )}
             
-            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-505 hover:text-slate-900 p-2 cursor-pointer">
+            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-500 hover:text-slate-900 p-2 cursor-pointer">
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
@@ -167,36 +170,39 @@ const Navbar = () => {
       {/* Mobile Drawer menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-b border-slate-200 px-2 pt-2 pb-4 space-y-1 shadow-sm">
-          <Link to="/" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+          <Link to="/" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
             Home
           </Link>
           
           {user ? (
             <>
-              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 Browse
               </Link>
-              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 My Dashboard
               </Link>
-              <Link to="/my-equipment" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/my-equipment" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 My Equipment
               </Link>
-              <Link to="/my-bookings" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/my-bookings" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 Bookings
               </Link>
-              <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
-                Profile
+              <Link to="/chat" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
+                Messages
+              </Link>
+              <Link to="/payments/my" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
+                Payments
               </Link>
               {user.role === 'ROLE_ADMIN' && (
-                <Link to="/admin" onClick={() => setIsOpen(false)} className="block text-red-650 hover:bg-red-50 px-3 py-2 rounded-lg text-base font-bold">
+                <Link to="/admin" onClick={() => setIsOpen(false)} className="block text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg text-base font-bold">
                   Admin Dashboard
                 </Link>
               )}
               <div className="border-t border-slate-100 my-2 pt-2 flex items-center justify-between px-3">
                 <div>
                   <p className="text-sm font-bold text-slate-900">{user.fullName}</p>
-                  <p className="text-xs text-slate-505 capitalize">{user.role.replace('ROLE_', '').toLowerCase()}</p>
+                  <p className="text-xs text-slate-500 capitalize">{user.role.replace('ROLE_', '').toLowerCase()}</p>
                 </div>
                 <button onClick={() => { handleLogout(); setIsOpen(false); }} className="text-red-500 hover:text-red-600 flex items-center gap-1.5 text-sm font-bold cursor-pointer">
                   <LogOut className="h-4 w-4" /> Logout
@@ -205,20 +211,20 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 Browse Equipment
               </Link>
-              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/browse" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 Categories
               </Link>
-              <Link to="/about" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/about" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 About
               </Link>
-              <Link to="/contact" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-955 px-3 py-2 rounded-lg text-base font-semibold">
+              <Link to="/contact" onClick={() => setIsOpen(false)} className="block text-slate-600 hover:text-slate-950 px-3 py-2 rounded-lg text-base font-semibold">
                 Contact
               </Link>
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                <Link to="/login" onClick={() => setIsOpen(false)} className="text-center text-slate-600 hover:text-slate-955 py-2 rounded-lg text-sm font-semibold">
+                <Link to="/login" onClick={() => setIsOpen(false)} className="text-center text-slate-600 hover:text-slate-950 py-2 rounded-lg text-sm font-semibold">
                   Login
                 </Link>
                 <Link to="/register" onClick={() => setIsOpen(false)} className="text-center bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-bold shadow-sm">

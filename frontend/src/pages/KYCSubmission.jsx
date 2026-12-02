@@ -150,7 +150,7 @@ const KYCSubmission = () => {
     <div className="max-w-3xl mx-auto space-y-6 font-sans">
       {/* Header */}
       <div className="flex items-center space-x-3">
-        <Link to="/kyc/status" className="text-slate-500 hover:text-slate-955 p-2 rounded-lg hover:bg-slate-100 transition-colors">
+        <Link to="/kyc/status" className="text-slate-500 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100 transition-colors">
           <ChevronLeft className="h-5 w-5" />
         </Link>
         <div>
@@ -203,7 +203,7 @@ const KYCSubmission = () => {
                 onChange={(e) => setDocumentNumber(e.target.value)}
                 disabled={submitting}
                 required
-                className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
+                className="bg-slate-50 border border-slate-200 text-slate-900 block w-full px-3.5 py-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm placeholder-slate-400"
                 placeholder="e.g., 1234-5678-9012"
               />
             </div>
@@ -222,9 +222,9 @@ const KYCSubmission = () => {
               {/* Front Photo */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide">Document Front (Required)</label>
-                <div className="border border-dashed border-slate-250 rounded-xl p-4.5 text-center bg-slate-50/50 hover:bg-slate-100/50 transition-colors relative">
+                <div className="border border-dashed border-slate-300 rounded-xl p-4.5 text-center bg-slate-50/50 hover:bg-slate-100/50 transition-colors relative">
                   <ImageIcon className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                  <span className="text-xs text-slate-550 block truncate font-semibold">{frontFile ? frontFile.name : 'Choose Front File'}</span>
+                  <span className="text-xs text-slate-500 block truncate font-semibold">{frontFile ? frontFile.name : 'Choose Front File'}</span>
                   <input
                     type="file"
                     required
@@ -239,9 +239,9 @@ const KYCSubmission = () => {
               {/* Back Photo */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide">Document Back (Optional)</label>
-                <div className="border border-dashed border-slate-250 rounded-xl p-4.5 text-center bg-slate-50/50 hover:bg-slate-100/50 transition-colors relative">
+                <div className="border border-dashed border-slate-300 rounded-xl p-4.5 text-center bg-slate-50/50 hover:bg-slate-100/50 transition-colors relative">
                   <ImageIcon className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                  <span className="text-xs text-slate-550 block truncate font-semibold">{backFile ? backFile.name : 'Choose Back File'}</span>
+                  <span className="text-xs text-slate-500 block truncate font-semibold">{backFile ? backFile.name : 'Choose Back File'}</span>
                   <input
                     type="file"
                     onChange={(e) => handleFileChange(e, setBackFile)}
@@ -255,9 +255,9 @@ const KYCSubmission = () => {
               {/* Selfie Photo */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide">Selfie Photo (Optional)</label>
-                <div className="border border-dashed border-slate-250 rounded-xl p-4.5 text-center bg-slate-50/50 hover:bg-slate-100/50 transition-colors relative">
+                <div className="border border-dashed border-slate-300 rounded-xl p-4.5 text-center bg-slate-50/50 hover:bg-slate-100/50 transition-colors relative">
                   <Camera className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                  <span className="text-xs text-slate-550 block truncate font-semibold">{selfieFile ? selfieFile.name : 'Choose Selfie File'}</span>
+                  <span className="text-xs text-slate-500 block truncate font-semibold">{selfieFile ? selfieFile.name : 'Choose Selfie File'}</span>
                   <input
                     type="file"
                     onChange={(e) => handleFileChange(e, setSelfieFile)}

@@ -4,6 +4,7 @@ import client from '../api/client';
 import wsService from '../api/WebSocketService';
 import { useAuth } from '../context/AuthContext';
 import { MessageSquare, Send, Calendar, DollarSign, User, Image, ArrowLeft, Loader2, Info } from 'lucide-react';
+import { resolveImageUrl } from '../api/imageHelper';
 
 const ChatPage = () => {
   const { conversationId } = useParams();
@@ -172,7 +173,7 @@ const ChatPage = () => {
                 Connected
               </span>
             ) : (
-              <span className="text-[10px] bg-slate-50 text-slate-505 font-bold border border-slate-200 px-2 py-0.5 rounded-full animate-pulse">
+              <span className="text-[10px] bg-slate-50 text-slate-500 font-bold border border-slate-200 px-2 py-0.5 rounded-full animate-pulse">
                 Connecting...
               </span>
             )}
@@ -201,7 +202,7 @@ const ChatPage = () => {
                   >
                     <div className="h-11 w-11 bg-slate-100 rounded-lg border border-slate-100 shrink-0 overflow-hidden flex items-center justify-center">
                       {conv.equipmentImage ? (
-                        <img src={`http://localhost:8080${conv.equipmentImage}`} alt={conv.equipmentTitle} className="h-full w-full object-cover" />
+                        <img src={resolveImageUrl(conv.equipmentImage, 200)} alt={conv.equipmentTitle} className="h-full w-full object-cover" />
                       ) : (
                         <Image className="h-5 w-5 text-slate-400" />
                       )}
@@ -285,7 +286,7 @@ const ChatPage = () => {
                           <span className={`text-[9px] font-bold block select-none text-right flex items-center justify-end gap-1 ${isMe ? 'text-blue-200' : 'text-slate-400'}`}>
                             {new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                             {isMe && (
-                              <span className={`text-[11px] font-extrabold ${msg.isRead ? 'text-emerald-350' : 'text-blue-300'}`} title={msg.isRead ? `Read at ${msg.readAt}` : 'Sent'}>
+                              <span className={`text-[11px] font-extrabold ${msg.isRead ? 'text-emerald-300' : 'text-blue-300'}`} title={msg.isRead ? `Read at ${msg.readAt}` : 'Sent'}>
                                 {msg.isRead ? '✓✓' : '✓'}
                               </span>
                             )}
@@ -323,7 +324,7 @@ const ChatPage = () => {
                 <MessageSquare className="h-8 w-8 text-blue-600" />
               </div>
               <h3 className="text-base font-extrabold text-slate-800">Your Negotiation Workspace</h3>
-              <p className="text-xs text-slate-450 mt-1 max-w-sm font-semibold leading-relaxed">
+              <p className="text-xs text-slate-500 mt-1 max-w-sm font-semibold leading-relaxed">
                 Select a chat conversation from the sidebar to coordinate pricing, handoff logistics, or duration modifications with renters and owners.
               </p>
               <div className="mt-6 flex items-center gap-2 bg-blue-50/50 border border-blue-100/50 rounded-xl px-4 py-2.5 max-w-xs text-left">

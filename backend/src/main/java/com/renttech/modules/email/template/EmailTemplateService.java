@@ -1,10 +1,14 @@
 package com.renttech.modules.email.template;
 
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EmailTemplateService {
+
+    @Value("${renttech.frontend.url:http://localhost:5173}")
+    private String frontendUrl;
 
     public String buildBaseTemplate(String title, String contentHtml, String actionText, String actionUrl) {
         String ctaButton = "";
@@ -70,7 +74,7 @@ public class EmailTemplateService {
                 "  3. Search for available local equipment in Coimbatore." +
                 "</div>" +
                 "<p>Thank you for choosing RentTech!</p>";
-        return buildBaseTemplate("Welcome to RentTech", html, "Verify KYC Status", "http://localhost:5173/kyc");
+        return buildBaseTemplate("Welcome to RentTech", html, "Verify KYC Status", frontendUrl + "/kyc/status");
     }
 
     // 2. Booking Created Template
@@ -84,7 +88,7 @@ public class EmailTemplateService {
                 "  • <strong>Total Earnings:</strong> ₹" + price + "" +
                 "</div>" +
                 "<p>Please review this request in your owner dashboard to accept or decline the reservation. Renters appreciate a quick response!</p>";
-        return buildBaseTemplate("New Booking Request", html, "Review Booking Request", "http://localhost:5173/bookings");
+        return buildBaseTemplate("New Booking Request", html, "Review Booking Request", frontendUrl + "/booking-requests");
     }
 
     // 3. Booking Accepted Template
@@ -98,7 +102,7 @@ public class EmailTemplateService {
                 "  • <strong>Grand Total:</strong> ₹" + price + "" +
                 "</div>" +
                 "<p>Please proceed to complete the payment to lock in your booking. Note that your reservation is only finalized once payment is successfully received.</p>";
-        return buildBaseTemplate("Booking Accepted", html, "Complete Secure Checkout", "http://localhost:5173/bookings");
+        return buildBaseTemplate("Booking Accepted", html, "Complete Secure Checkout", frontendUrl + "/my-bookings");
     }
 
     // 4. Booking Rejected Template
@@ -106,7 +110,7 @@ public class EmailTemplateService {
         String html = "<h2>Booking Request Declined</h2>" +
                 "<p>Hello " + renterName + ", we regret to inform you that the owner was unable to accommodate your booking request for <strong>" + equipTitle + "</strong> on the requested dates (" + dates + ").</p>" +
                 "<p>No charges have been made to your account. Feel free to browse similar listings in Coimbatore to find an alternative.</p>";
-        return buildBaseTemplate("Booking Request Declined", html, "Browse Marketplace", "http://localhost:5173/");
+        return buildBaseTemplate("Booking Request Declined", html, "Browse Marketplace", frontendUrl + "/browse");
     }
 
     // 5. Booking Cancelled Template
@@ -114,7 +118,7 @@ public class EmailTemplateService {
         String html = "<h2>Booking Reservation Cancelled</h2>" +
                 "<p>Hello " + name + ", the booking for <strong>" + equipTitle + "</strong> (" + dates + ") has been successfully cancelled by the " + role + ".</p>" +
                 "<p>Refund procedures, if applicable according to our policy guidelines, will be initiated automatically.</p>";
-        return buildBaseTemplate("Booking Cancelled", html, "View Bookings", "http://localhost:5173/bookings");
+        return buildBaseTemplate("Booking Cancelled", html, "View Bookings", frontendUrl + "/my-bookings");
     }
 
     // 6. KYC Approved Template
@@ -128,7 +132,7 @@ public class EmailTemplateService {
                 "  ✓ Receive automated payouts for completed rentals." +
                 "</div>" +
                 "<p>Happy renting!</p>";
-        return buildBaseTemplate("KYC Approved", html, "Create Listing", "http://localhost:5173/admin/create-equipment");
+        return buildBaseTemplate("KYC Approved", html, "Create Listing", frontendUrl + "/equipment/create");
     }
 
     // 7. KYC Rejected Template
@@ -140,7 +144,7 @@ public class EmailTemplateService {
                 "  " + reason + "" +
                 "</div>" +
                 "<p>Please log in and resubmit your details with clear, high-quality images of the requested identification documents to unlock your account features.</p>";
-        return buildBaseTemplate("KYC Rejected", html, "Resubmit KYC Verification", "http://localhost:5173/kyc");
+        return buildBaseTemplate("KYC Rejected", html, "Resubmit KYC Verification", frontendUrl + "/kyc/submit");
     }
 
     // 8. Payment Success Template
@@ -154,7 +158,7 @@ public class EmailTemplateService {
                 "  • <strong>Transaction Ref:</strong> " + txRef + "" +
                 "</div>" +
                 "<p>Your booking is now officially confirmed. You can reach out to the owner in the RentTech chat box to coordinate pick-up and drop-off logistics.</p>";
-        return buildBaseTemplate("Payment Success", html, "View Invoice Details", "http://localhost:5173/payments");
+        return buildBaseTemplate("Payment Success", html, "View Invoice Details", frontendUrl + "/payments/my");
     }
 
     // 9. Deposit Refunded Template
@@ -162,7 +166,7 @@ public class EmailTemplateService {
         String html = "<h2>Security Deposit Refunded</h2>" +
                 "<p>Hello " + userName + ", the platform administrator has successfully processed the refund for your security deposit of <strong>₹" + amount + "</strong> for the rental of <strong>" + equipTitle + "</strong>.</p>" +
                 "<p>The funds should reflect in your source account within 3-5 business days depending on your banking provider.</p>";
-        return buildBaseTemplate("Security Deposit Refunded", html, "View Payments History", "http://localhost:5173/payments");
+        return buildBaseTemplate("Security Deposit Refunded", html, "View Payments History", frontendUrl + "/payments/my");
     }
 
     // 10. Suspension Email Template
@@ -189,7 +193,7 @@ public class EmailTemplateService {
                 "  • <strong>Document Number:</strong> " + docNum + "" +
                 "</div>" +
                 "<p>Please log in to the admin panel dashboard and complete the document verification audit.</p>";
-        return buildBaseTemplate("Admin: KYC Verification Pending", html, "Open KYC Verification", "http://localhost:5173/admin/kyc");
+        return buildBaseTemplate("Admin: KYC Verification Pending", html, "Open KYC Verification", frontendUrl + "/admin");
     }
 
     // 12. High Risk User Alert Template
@@ -208,7 +212,7 @@ public class EmailTemplateService {
                 "  </ul>" +
                 "</div>" +
                 "<p>Please review this user's platform transaction activities inside the User Investigation portal immediately.</p>";
-        return buildBaseTemplate("Admin: User Activity Flagged", html, "Investigate Profile", "http://localhost:5173/admin/users");
+        return buildBaseTemplate("Admin: User Activity Flagged", html, "Investigate Profile", frontendUrl + "/admin");
     }
 
     // 13. Investigation Alert Template
@@ -220,7 +224,7 @@ public class EmailTemplateService {
                 "  " + reason + "" +
                 "</div>" +
                 "<p>Open the user investigation page to audit booking history, payment transactions, and KYC details.</p>";
-        return buildBaseTemplate("Admin: Investigation Alert", html, "Investigate Profile", "http://localhost:5173/admin/users");
+        return buildBaseTemplate("Admin: Investigation Alert", html, "Investigate Profile", frontendUrl + "/admin");
     }
 
     // 14. Critical Error Template
@@ -278,6 +282,6 @@ public class EmailTemplateService {
                 "  </tr>" +
                 "</table>" +
                 "<p>Please review complete metrics and user profiles on the administrator monitoring dashboard.</p>";
-        return buildBaseTemplate("Admin: Daily Platform Summary", html, "Open Admin Panel", "http://localhost:5173/admin");
+        return buildBaseTemplate("Admin: Daily Platform Summary", html, "Open Admin Panel", frontendUrl + "/admin");
     }
 }

@@ -31,7 +31,21 @@ public class ChatWebSocketController {
 
     @MessageMapping("/chat.join")
     public void joinConversation(MessageRequest request, Principal principal) {
-        // Log or handle when a user joins the chat session on a conversation topic.
-        // We can broadcast a simple status or just keep it as a handshake hook.
+        // Handshake hook when a user joins a conversation topic.
+    }
+
+    @MessageMapping("/chat.read")
+    public void markRead(java.util.Map<String, Object> payload, Principal principal) {
+        if (payload == null || payload.get("conversationId") == null || principal == null) {
+            return;
+        }
+        Long conversationId = Long.valueOf(payload.get("conversationId").toString());
+        chatService.markConversationMessagesAsRead(conversationId, principal.getName());
+
+        java.util.Map<String, Object> receipt = new java.util.HashMap<>();
+        receipt.put("type", "READ_RECEIPT");
+        receipt.put("conversationId", conversationId);
+        receipt.put("readAt", java.time.LocalDateTime.now().toString());
+        simpMessagingTemplate.convertAndSend("/topic/chat/" + conversationId, receipt);
     }
 }

@@ -48,8 +48,7 @@ public class KYCController {
             @RequestParam(value = "selfieFile", required = false) MultipartFile selfieFile,
             @AuthenticationPrincipal String email) {
         
-        // Under the hood, resubmit performs the same check: creates a new submission if rejected.
-        KYCResponse response = kycService.submitKYC(documentType, documentNumber, frontFile, backFile, selfieFile, email);
+        KYCResponse response = kycService.resubmitKYC(documentType, documentNumber, frontFile, backFile, selfieFile, email);
         return ResponseEntity.ok(ApiResponse.success("KYC request resubmitted successfully", response));
     }
 

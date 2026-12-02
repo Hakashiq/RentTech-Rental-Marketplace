@@ -47,9 +47,10 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     List<Equipment> findByOwnerId(Long ownerId);
 
     @Query(value = "SELECT *, " +
-            "(6371 * acos(cos(radians(:latitude)) * cos(radians(latitude)) * cos(radians(longitude) - radians(:longitude)) + sin(radians(:latitude)) * sin(radians(latitude)))) AS distance " +
+            "(6371 * acos(LEAST(1.0, GREATEST(-1.0, cos(radians(:latitude)) * cos(radians(latitude)) * cos(radians(longitude) - radians(:longitude)) + sin(radians(:latitude)) * sin(radians(latitude)))))) AS distance " +
             "FROM equipments " +
             "WHERE deleted = false AND availability_status = 'AVAILABLE' " +
+            "AND latitude IS NOT NULL AND longitude IS NOT NULL " +
             "AND (:category IS NULL OR LOWER(category) = LOWER(:category)) " +
             "AND (:status IS NULL OR availability_status = :status) " +
             "HAVING distance <= :radius " +

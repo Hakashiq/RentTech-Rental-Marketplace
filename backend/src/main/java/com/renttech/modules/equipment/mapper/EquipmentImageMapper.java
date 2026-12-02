@@ -12,7 +12,13 @@ public class EquipmentImageMapper {
             return null;
         }
 
-        String imageUrl = "/uploads/equipment/" + entity.getEquipment().getId() + "/" + entity.getFileName();
+        String imageUrl = entity.getFilePath();
+        if (imageUrl != null && !imageUrl.startsWith("http://") && !imageUrl.startsWith("https://") && !imageUrl.startsWith("/")) {
+            imageUrl = "/" + imageUrl;
+        }
+        if (imageUrl == null || imageUrl.isBlank()) {
+            imageUrl = "/uploads/equipment/" + entity.getEquipment().getId() + "/" + entity.getFileName();
+        }
 
         return EquipmentImageResponse.builder()
                 .id(entity.getId())

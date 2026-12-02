@@ -51,7 +51,7 @@ The client app will launch on `http://localhost:5173`.
 See **[walkthrough.md](file:///C:/Users/Dell/.gemini/antigravity/brain/5ff984e3-6ce9-4ca8-a524-50522071cba1/walkthrough.md)** for detailed visual instructions to run the following scenario:
 1. Register User A (`owner@demo.com`) & User B (`renter@demo.com`).
 2. Submit KYC for User A -> locks listing creation.
-3. Login as Admin (`admin@renttech.com` / `admin123`) -> approve User A's Aadhaar card.
+3. Login as Admin (`admin@renttech.com` / `Admin@123`) -> approve User A's Aadhaar card.
 4. Login as User A -> create drone listing & upload images.
 5. Login as User B -> browse catalog -> request rental.
 6: Login as User A -> accept booking request -> renter receives booking accepted alert.

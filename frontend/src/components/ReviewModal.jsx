@@ -59,7 +59,7 @@ const ReviewModal = ({ booking, isOpen, onClose, onReviewSubmitted }) => {
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-title">
               <MessageSquare className="h-5 w-5 text-blue-600" /> Write a Review
             </h3>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-150 rounded-lg transition-colors">
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-200 rounded-lg transition-colors">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -117,7 +117,7 @@ const ReviewModal = ({ booking, isOpen, onClose, onReviewSubmitted }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="bg-white hover:bg-slate-55 border border-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer"
+                className="bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer"
               >
                 Cancel
               </button>

@@ -42,16 +42,19 @@ public class BookingService {
     private final BookingMapper bookingMapper;
     private final NotificationService notificationService;
     private final StorageService storageService;
+    private final com.renttech.modules.review.repository.ReviewRepository reviewRepository;
 
     public BookingService(BookingRepository bookingRepository, EquipmentRepository equipmentRepository,
                           UserRepository userRepository, BookingMapper bookingMapper,
-                          NotificationService notificationService, StorageService storageService) {
+                          NotificationService notificationService, StorageService storageService,
+                          com.renttech.modules.review.repository.ReviewRepository reviewRepository) {
         this.bookingRepository = bookingRepository;
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
         this.bookingMapper = bookingMapper;
         this.notificationService = notificationService;
         this.storageService = storageService;
+        this.reviewRepository = reviewRepository;
     }
 
     @Transactional
@@ -250,20 +253,31 @@ public class BookingService {
             throw new UnauthorizedBookingAccessException("You do not have permission to view this booking request");
         }
 
-        return bookingMapper.toResponse(booking);
+        BookingResponse response = bookingMapper.toResponse(booking);
+        Long callerId = booking.getOwner().getEmail().equals(email) ? booking.getOwner().getId() : booking.getRenter().getId();
+        response.setHasReviewed(reviewRepository.findByBookingIdAndReviewerId(booking.getId(), callerId).isPresent());
+        return response;
     }
 
     @Transactional(readOnly = true)
     public List<BookingResponse> getMyBookings(String renterEmail) {
         return bookingRepository.findByRenterEmail(renterEmail).stream()
-                .map(bookingMapper::toResponse)
+                .map(b -> {
+                    BookingResponse resp = bookingMapper.toResponse(b);
+                    resp.setHasReviewed(reviewRepository.findByBookingIdAndReviewerId(b.getId(), b.getRenter().getId()).isPresent());
+                    return resp;
+                })
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public List<BookingResponse> getOwnerBookings(String ownerEmail) {
         return bookingRepository.findByOwnerEmail(ownerEmail).stream()
-                .map(bookingMapper::toResponse)
+                .map(b -> {
+                    BookingResponse resp = bookingMapper.toResponse(b);
+                    resp.setHasReviewed(reviewRepository.findByBookingIdAndReviewerId(b.getId(), b.getOwner().getId()).isPresent());
+                    return resp;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -308,8 +322,8 @@ public class BookingService {
 
         try {
             String subDirectory = "bookings/" + id + "/check-in";
-            String uniqueFileName = storageService.storeFile(file, subDirectory);
-            String filePath = "uploads/" + subDirectory + "/" + uniqueFileName;
+            String uploadResult = storageService.storeFile(file, subDirectory);
+            String filePath = uploadResult.contains(";") ? uploadResult.split(";", 2)[0] : uploadResult;
             
             booking.setCheckInPhotoPath(filePath);
             Booking saved = bookingRepository.save(booking);
@@ -338,8 +352,8 @@ public class BookingService {
 
         try {
             String subDirectory = "bookings/" + id + "/check-out";
-            String uniqueFileName = storageService.storeFile(file, subDirectory);
-            String filePath = "uploads/" + subDirectory + "/" + uniqueFileName;
+            String uploadResult = storageService.storeFile(file, subDirectory);
+            String filePath = uploadResult.contains(";") ? uploadResult.split(";", 2)[0] : uploadResult;
             
             booking.setCheckOutPhotoPath(filePath);
             Booking saved = bookingRepository.save(booking);

@@ -9,18 +9,21 @@ import { ShieldCheck, ShieldAlert, FileText, Check, X, AlertTriangle, Eye, Arrow
 
 const SecureImage = ({ id, fileType }) => {
   const [src, setSrc] = useState(null);
+  const [isPdf, setIsPdf] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let objectUrl = null;
     const fetchSecureFile = async () => {
       setLoading(true);
       setError(false);
       try {
         const response = await client.get(`/admin/kyc/${id}/files/${fileType}`, { responseType: 'blob' });
         if (active) {
-          const objectUrl = URL.createObjectURL(response.data);
+          objectUrl = URL.createObjectURL(response.data);
+          setIsPdf(response.data?.type === 'application/pdf');
           setSrc(objectUrl);
         }
       } catch (err) {
@@ -34,7 +37,7 @@ const SecureImage = ({ id, fileType }) => {
 
     return () => {
       active = false;
-      if (src) URL.revokeObjectURL(src);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [id, fileType]);
 
@@ -49,7 +52,7 @@ const SecureImage = ({ id, fileType }) => {
   if (error || !src) {
     return (
       <div className="h-48 bg-slate-50 flex flex-col items-center justify-center border border-slate-200 rounded-lg text-slate-400 text-xs gap-1.5 p-4">
-        <AlertTriangle className="h-6 w-6 text-slate-355" />
+        <AlertTriangle className="h-6 w-6 text-slate-300" />
         <span>Secure Document Preview Unavailable</span>
       </div>
     );
@@ -57,8 +60,18 @@ const SecureImage = ({ id, fileType }) => {
 
   return (
     <div className="relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center h-48">
-      <img src={src} alt={`${fileType} document`} className="max-h-full max-w-full object-contain" />
-      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+      {isPdf ? (
+        <div className="flex flex-col items-center justify-center gap-2 text-slate-600 p-4">
+          <FileText className="h-10 w-10 text-blue-600" />
+          <span className="text-xs font-bold">PDF Document</span>
+          <a href={src} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline font-bold">
+            Open PDF
+          </a>
+        </div>
+      ) : (
+        <img src={src} alt={`${fileType} document`} className="max-h-full max-w-full object-contain" />
+      )}
+      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
         <a href={src} download={`${fileType}_kyc_${id}`} className="bg-white border border-slate-200 p-2.5 rounded-lg text-slate-800 hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-xs font-bold shadow-sm">
           <Download className="h-4 w-4" /> Save File
         </a>
@@ -124,7 +137,7 @@ const AdminDashboard = () => {
   };
 
   const fetchKycRequests = async () => {
-    if (statusFilter === 'MODERATION') return;
+    if (!['PENDING', 'APPROVED', 'REJECTED'].includes(statusFilter)) return;
     setLoading(true);
     setError('');
     try {
@@ -241,7 +254,7 @@ const AdminDashboard = () => {
       {/* Header */}
       <div>
         <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">KYC & Reviews Administration</h2>
-        <p className="text-sm text-slate-505">Review identity documents and moderate review ratings across the platform</p>
+        <p className="text-sm text-slate-500">Review identity documents and moderate review ratings across the platform</p>
       </div>
 
       {/* Production Features System Stats Banner */}
@@ -267,7 +280,7 @@ const AdminDashboard = () => {
           <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">System State Health</span>
           <div className="flex items-center gap-1.5 mt-1">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <p className="text-sm font-extrabold text-slate-850">Operational</p>
+            <p className="text-sm font-extrabold text-slate-800">Operational</p>
           </div>
           <span className="text-[10.5px] text-slate-500 font-semibold block mt-1">REST & STOMP Channels Online</span>
         </div>
@@ -350,12 +363,12 @@ const AdminDashboard = () => {
                 {paymentsError}
               </div>
             ) : allPayments.length === 0 ? (
-              <div className="text-center py-12 text-slate-455 text-sm font-semibold">
+              <div className="text-center py-12 text-slate-500 text-sm font-semibold">
                 No payments recorded on the platform yet.
               </div>
             ) : (
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                <table className="min-w-full divide-y divide-slate-200 text-sm text-slate-755 font-semibold">
+                <table className="min-w-full divide-y divide-slate-200 text-sm text-slate-700 font-semibold">
                   <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
                     <tr>
                       <th scope="col" className="px-6 py-3 text-left">Reference / Invoice</th>
@@ -372,7 +385,7 @@ const AdminDashboard = () => {
                         <td className="px-6 py-4">
                           <div>
                             <p className="font-mono text-slate-900 font-bold">{pay.transactionReference}</p>
-                            <p className="text-[10px] text-slate-405 font-normal mt-0.5">{pay.invoiceNumber}</p>
+                            <p className="text-[10px] text-slate-400 font-normal mt-0.5">{pay.invoiceNumber}</p>
                           </div>
                         </td>
                         <td className="px-6 py-4 font-normal text-slate-700">
@@ -381,7 +394,7 @@ const AdminDashboard = () => {
                         <td className="px-6 py-4">
                           <div>
                             <p className="text-slate-900 font-bold">₹{pay.grandTotal.toLocaleString('en-IN')}</p>
-                            <p className="text-[10px] text-slate-450 font-normal mt-0.5">Rent: ₹{pay.rentalAmount.toLocaleString('en-IN')} | Dep: ₹{pay.securityDeposit.toLocaleString('en-IN')}</p>
+                            <p className="text-[10px] text-slate-500 font-normal mt-0.5">Rent: ₹{pay.rentalAmount.toLocaleString('en-IN')} | Dep: ₹{pay.securityDeposit.toLocaleString('en-IN')}</p>
                           </div>
                         </td>
                         <td className="px-6 py-4">
@@ -400,7 +413,7 @@ const AdminDashboard = () => {
                           {pay.paymentStatus === 'SUCCESS' && pay.bookingStatus === 'COMPLETED' ? (
                             <button
                               onClick={() => handleRefundDeposit(pay.id)}
-                              className="bg-blue-650 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md shadow-blue-500/10 transition-all cursor-pointer inline-flex items-center gap-1"
+                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md shadow-blue-500/10 transition-all cursor-pointer inline-flex items-center gap-1"
                             >
                               <DollarSign className="h-3.5 w-3.5" /> Refund Deposit
                             </button>
@@ -436,14 +449,14 @@ const AdminDashboard = () => {
               </div>
 
               <div className="w-full sm:w-1/2">
-                <label className="block text-xs font-bold text-slate-505 uppercase mb-1.5">Target ID</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Target ID</label>
                 <input
                   type="number"
                   value={modSearchId}
                   onChange={(e) => setModSearchId(e.target.value)}
                   required
                   placeholder="Enter numerical ID"
-                  className="bg-slate-50 border border-slate-200 text-slate-955 block w-full px-3 py-2 rounded-lg text-sm font-semibold"
+                  className="bg-slate-50 border border-slate-200 text-slate-900 block w-full px-3 py-2 rounded-lg text-sm font-semibold"
                 />
               </div>
 
@@ -462,7 +475,7 @@ const AdminDashboard = () => {
               <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
             </div>
           ) : modError ? (
-            <div className="bg-slate-50 border border-slate-200 p-8 rounded-xl text-center text-slate-455 text-sm font-semibold">
+            <div className="bg-slate-50 border border-slate-200 p-8 rounded-xl text-center text-slate-500 text-sm font-semibold">
               {modError}
             </div>
           ) : moderationReviews.length > 0 ? (
@@ -497,7 +510,7 @@ const AdminDashboard = () => {
           <div className="bg-white border border-slate-200 rounded-xl p-16 text-center shadow-stitch-sm">
             <ShieldCheck className="h-12 w-12 text-slate-300 mx-auto mb-4" />
             <h3 className="text-lg font-bold text-slate-800 mb-1">Queue is empty</h3>
-            <p className="text-slate-450 max-w-sm mx-auto text-sm">
+            <p className="text-slate-500 max-w-sm mx-auto text-sm">
               There are currently no verification requests matching status "{statusFilter}".
             </p>
           </div>
@@ -526,10 +539,10 @@ const AdminDashboard = () => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="text-slate-500 font-medium">{r.documentType}</span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap (GRCh38) font-mono text-slate-800">
+                      <td className="px-6 py-4 whitespace-nowrap font-mono text-slate-800">
                         {r.documentNumber}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-slate-505 font-normal">
+                      <td className="px-6 py-4 whitespace-nowrap text-slate-500 font-normal">
                         {new Date(r.submittedAt).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
@@ -644,7 +657,7 @@ const AdminDashboard = () => {
                   <button
                     onClick={() => setShowRejectForm(true)}
                     disabled={submittingAction}
-                    className="w-full bg-slate-50 hover:bg-red-50 text-slate-705 hover:text-red-600 border border-slate-200 hover:border-red-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                    className="w-full bg-slate-50 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 hover:border-red-200 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     <X className="h-4.5 w-4.5" /> Reject Verification
                   </button>
@@ -666,9 +679,9 @@ const AdminDashboard = () => {
                   </div>
                   <div className="flex gap-2">
                     <button
-                      type="button; submit"
+                      type="button"
                       onClick={() => { setShowRejectForm(false); setRejectionReason(''); }}
-                      className="w-1/2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-650 py-2 rounded-lg text-xs font-bold cursor-pointer"
+                      className="w-1/2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 py-2 rounded-lg text-xs font-bold cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -690,7 +703,7 @@ const AdminDashboard = () => {
                     <p className="text-xs text-red-600 mt-1.5 font-bold">Reason: "{selectedRequest.rejectionReason}"</p>
                   )}
                   {selectedRequest.reviewedByEmail && (
-                    <p className="text-xs text-slate-450 mt-2">Processed by {selectedRequest.reviewedByEmail}</p>
+                    <p className="text-xs text-slate-500 mt-2">Processed by {selectedRequest.reviewedByEmail}</p>
                   )}
                 </div>
               )}

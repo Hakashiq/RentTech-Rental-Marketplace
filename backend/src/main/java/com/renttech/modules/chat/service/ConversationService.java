@@ -89,13 +89,9 @@ public class ConversationService {
             String lastMessageText = (latestMsg != null) ? latestMsg.getContent() : "No messages yet";
             LocalDateTime lastMessageTime = (latestMsg != null) ? latestMsg.getCreatedAt() : c.getLastMessageAt();
 
-            // Simple unread calculation: count messages from the other user if they are newer than last read (optional)
-            // Or keep unread count 0 if not implemented. Let's make it return 0 or default since read receipts are out of scope.
-            // But to support unread badges, we will count unread messages by matching chat notifications or messages later.
-            int unread = 0; 
+            int unread = (int) messageRepository.countUnreadMessages(c.getId(), user.getId());
 
-            List<EquipmentImage> images = equipmentImageRepository.findByEquipmentId(c.getEquipment().getId());
-            String imagePath = images.isEmpty() ? null : "/uploads/" + images.get(0).getFileName();
+            String imagePath = resolveEquipmentThumbnail(c.getEquipment().getId());
 
             return new ConversationSummary(
                 c.getId(),
@@ -128,8 +124,7 @@ public class ConversationService {
     }
 
     public ConversationResponse mapToResponse(Conversation conversation) {
-        List<EquipmentImage> images = equipmentImageRepository.findByEquipmentId(conversation.getEquipment().getId());
-        String imagePath = images.isEmpty() ? null : "/uploads/" + images.get(0).getFileName();
+        String imagePath = resolveEquipmentThumbnail(conversation.getEquipment().getId());
 
         return ConversationResponse.builder()
                 .id(conversation.getId())
@@ -145,5 +140,17 @@ public class ConversationService {
                 .updatedAt(conversation.getUpdatedAt())
                 .lastMessageAt(conversation.getLastMessageAt())
                 .build();
+    }
+
+    private String resolveEquipmentThumbnail(Long equipmentId) {
+        List<EquipmentImage> images = equipmentImageRepository.findByEquipmentId(equipmentId);
+        if (images.isEmpty()) {
+            return null;
+        }
+        String path = images.get(0).getFilePath();
+        if (path != null && !path.startsWith("http://") && !path.startsWith("https://") && !path.startsWith("/")) {
+            return "/" + path;
+        }
+        return path;
     }
 }

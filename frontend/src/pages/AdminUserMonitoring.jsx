@@ -122,7 +122,7 @@ const AdminUserMonitoring = ({ onInvestigate, showToast }) => {
                 placeholder="Search by full name or email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="bg-slate-55 border border-slate-200 text-slate-900 block w-full pl-9 pr-3 py-2 rounded-lg text-sm font-semibold focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 focus:outline-none"
+                className="bg-slate-100 border border-slate-200 text-slate-900 block w-full pl-9 pr-3 py-2 rounded-lg text-sm font-semibold focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 focus:outline-none"
               />
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             </div>
@@ -165,7 +165,7 @@ const AdminUserMonitoring = ({ onInvestigate, showToast }) => {
         <div className="bg-white border border-slate-200 rounded-xl p-16 text-center shadow-stitch-sm">
           <AlertTriangle className="h-12 w-12 text-slate-300 mx-auto mb-4" />
           <h3 className="text-lg font-bold text-slate-800 mb-1">No users found</h3>
-          <p className="text-slate-450 max-w-sm mx-auto text-sm">
+          <p className="text-slate-500 max-w-sm mx-auto text-sm">
             Try adjusting your search criteria or changing the filter.
           </p>
         </div>

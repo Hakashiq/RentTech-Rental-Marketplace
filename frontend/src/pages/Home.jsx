@@ -83,7 +83,7 @@ const Home = () => {
             </button>
           </div>
         </div>
-        <div className="relative w-64 h-64 md:w-96 md:h-80 bg-slate-805/20 border border-slate-700/60 rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center shrink-0">
+        <div className="relative w-64 h-64 md:w-96 md:h-80 bg-slate-800/20 border border-slate-700/60 rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center shrink-0">
           <img src={marketplaceHero} alt="Marketplace Gear" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
           <div className="absolute bottom-6 left-6 right-6 text-center space-y-1">
@@ -258,7 +258,7 @@ const Home = () => {
             <Link to="/register" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow-md shadow-blue-600/15 transition-all">
               Sign Up Free
             </Link>
-            <Link to="/about" className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-2.5 rounded-lg text-sm font-bold border border-slate-750 transition-all">
+            <Link to="/about" className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-2.5 rounded-lg text-sm font-bold border border-slate-700 transition-all">
               Learn More
             </Link>
           </div>
@@ -331,7 +331,7 @@ const Home = () => {
                   className="w-full px-6 py-4.5 text-left flex justify-between items-center hover:bg-slate-50/50 transition-colors"
                 >
                   <span className="font-bold text-slate-800 text-sm">{faq.q}</span>
-                  {isOpen ? <ChevronDown className="h-4.5 w-4.5 text-slate-450" /> : <ChevronDown className="h-4.5 w-4.5 text-slate-450 rotate-180" />}
+                  {isOpen ? <ChevronUp className="h-4.5 w-4.5 text-slate-400" /> : <ChevronDown className="h-4.5 w-4.5 text-slate-400" />}
                 </button>
                 {isOpen && (
                   <div className="px-6 pb-5 pt-1 text-slate-500 text-xs leading-relaxed border-t border-slate-100 bg-slate-50/20">

@@ -19,13 +19,15 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByOwnerEmail(@Param("email") String email);
 
     @Query("SELECT b FROM Booking b WHERE b.equipment.id = :equipId " +
-           "AND b.bookingStatus = 'ACCEPTED' " +
+           "AND b.bookingStatus IN ('ACCEPTED', 'PAYMENT_PENDING', 'CONFIRMED') " +
            "AND b.startDate < :endDate AND b.endDate > :startDate")
     List<Booking> findOverlappingAcceptedBookings(
             @Param("equipId") Long equipId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    boolean existsByEquipmentIdAndBookingStatusIn(Long equipmentId, List<com.renttech.modules.booking.entity.BookingStatus> statuses);
 
     long countByRenterId(Long renterId);
 

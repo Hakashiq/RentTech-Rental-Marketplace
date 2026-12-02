@@ -63,7 +63,7 @@ const EquipmentDetails = () => {
       const start = new Date(startDate);
       const end = new Date(endDate);
       const timeDiff = end.getTime() - start.getTime();
-      const dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+      const dayDiff = Math.round(timeDiff / (1000 * 3600 * 24));
       
       if (dayDiff > 0) {
         setTotalPrice(dayDiff * equipment.dailyRentalPrice);
@@ -75,6 +75,12 @@ const EquipmentDetails = () => {
     }
   }, [startDate, endDate, equipment]);
 
+  const getMinEndDate = () => {
+    const base = startDate ? new Date(startDate) : new Date();
+    base.setDate(base.getDate() + 1);
+    return base.toISOString().split('T')[0];
+  };
+
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
@@ -83,6 +89,11 @@ const EquipmentDetails = () => {
     }
     if (!user.kycVerified) {
       setIsKycModalOpen(true);
+      return;
+    }
+
+    if (!startDate || !endDate || new Date(startDate) >= new Date(endDate)) {
+      setBookingError('End date must be after start date.');
       return;
     }
 
@@ -163,7 +174,7 @@ const EquipmentDetails = () => {
   return (
     <div className="space-y-6 font-sans">
       {/* Back Button */}
-      <Link to="/" className="text-slate-505 hover:text-slate-900 flex items-center gap-1.5 text-sm font-bold transition-colors">
+      <Link to="/" className="text-slate-500 hover:text-slate-900 flex items-center gap-1.5 text-sm font-bold transition-colors">
         <ChevronLeft className="h-4 w-4" /> Back to Catalog
       </Link>
 
@@ -337,27 +348,33 @@ const EquipmentDetails = () => {
 
             <form onSubmit={handleBookingSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-505 uppercase tracking-wide mb-1.5">Start Date</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Start Date</label>
                 <input
                   type="date"
                   value={startDate}
                   min={new Date().toISOString().split('T')[0]}
                   required
-                  onChange={(e) => setStartDate(e.target.value)}
-                  disabled={bookingLoading || bookingSuccess}
+                  onChange={(e) => {
+                    const nextStart = e.target.value;
+                    setStartDate(nextStart);
+                    if (endDate && endDate <= nextStart) {
+                      setEndDate('');
+                    }
+                  }}
+                  disabled={bookingLoading || bookingSuccess || equipment.availabilityStatus !== 'AVAILABLE'}
                   className="bg-slate-50 border border-slate-200 text-slate-800 w-full p-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm cursor-pointer font-semibold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-505 uppercase tracking-wide mb-1.5">End Date</label>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">End Date</label>
                 <input
                   type="date"
                   value={endDate}
-                  min={startDate || new Date().toISOString().split('T')[0]}
+                  min={getMinEndDate()}
                   required
                   onChange={(e) => setEndDate(e.target.value)}
-                  disabled={bookingLoading || bookingSuccess}
+                  disabled={bookingLoading || bookingSuccess || equipment.availabilityStatus !== 'AVAILABLE'}
                   className="bg-slate-50 border border-slate-200 text-slate-800 w-full p-2.5 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-sm cursor-pointer font-semibold"
                 />
               </div>
@@ -372,8 +389,12 @@ const EquipmentDetails = () => {
 
               {/* Submit Button */}
               {user?.email === equipment.ownerEmail ? (
-                <div className="bg-slate-100 text-slate-550 border border-slate-200 text-center py-2.5 rounded-lg text-sm font-bold">
+                <div className="bg-slate-100 text-slate-500 border border-slate-200 text-center py-2.5 rounded-lg text-sm font-bold">
                   You own this equipment
+                </div>
+              ) : equipment.availabilityStatus !== 'AVAILABLE' ? (
+                <div className="bg-amber-50 text-amber-700 border border-amber-200 text-center py-2.5 rounded-lg text-sm font-bold">
+                  Currently Unavailable ({equipment.availabilityStatus})
                 </div>
               ) : (
                 <button
@@ -396,7 +417,7 @@ const EquipmentDetails = () => {
                 disabled={contactLoading}
                 className="w-full mt-3 bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <MessageSquare className="h-4 w-4 text-slate-550" />
+                <MessageSquare className="h-4 w-4 text-slate-500" />
                 {contactLoading ? 'Opening Chat...' : 'Contact Owner'}
               </button>
             )}
@@ -417,7 +438,7 @@ const EquipmentDetails = () => {
 
             {/* Owner rating aggregates info */}
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-455">Reputation Rating</span>
+              <span className="text-slate-500">Reputation Rating</span>
               <div className="flex items-center space-x-1.5">
                 <StarRating rating={Math.round(equipment.ownerAverageRating)} starSize={12} />
                 <span className="font-bold text-slate-800">{equipment.ownerAverageRating.toFixed(1)}</span>

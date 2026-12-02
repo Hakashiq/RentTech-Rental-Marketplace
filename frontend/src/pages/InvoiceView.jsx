@@ -62,7 +62,7 @@ const InvoiceView = () => {
       
       {/* Top Header Actions (hidden during print) */}
       <div className="flex justify-between items-center print:hidden">
-        <Link to="/my-bookings" className="text-slate-505 hover:text-slate-900 flex items-center gap-1.5 text-sm font-bold transition-colors">
+        <Link to="/my-bookings" className="text-slate-500 hover:text-slate-900 flex items-center gap-1.5 text-sm font-bold transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to My Bookings
         </Link>
 
@@ -75,7 +75,7 @@ const InvoiceView = () => {
       </div>
 
       {/* Invoice Sheet */}
-      <div className="bg-white border border-slate-250 rounded-xl p-8 md:p-12 shadow-stitch-md space-y-8 relative overflow-hidden print:border-none print:shadow-none print:p-0">
+      <div className="bg-white border border-slate-300 rounded-xl p-8 md:p-12 shadow-stitch-md space-y-8 relative overflow-hidden print:border-none print:shadow-none print:p-0">
         
         {/* Paid Stamp Seal */}
         <div className="absolute right-8 top-8 md:right-12 md:top-12 border-4 border-emerald-500 text-emerald-500 font-black uppercase text-sm tracking-widest px-3 py-1 rounded rotate-12 flex items-center gap-1">
@@ -88,7 +88,7 @@ const InvoiceView = () => {
             <h1 className="text-2xl font-black text-blue-600 tracking-tight">RentTech Marketplace</h1>
             <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Tax Invoice / Bill of Supply</p>
           </div>
-          <div className="text-left sm:text-right text-xs font-semibold text-slate-505">
+          <div className="text-left sm:text-right text-xs font-semibold text-slate-500">
             <p>Invoice No: <strong className="text-slate-900 font-bold">{invoice.invoiceNumber}</strong></p>
             <p className="mt-1">Date: <strong className="text-slate-700">{new Date(invoice.paymentDate).toLocaleDateString()}</strong></p>
             <p>Booking ID: <strong className="text-slate-700">#{invoice.bookingId}</strong></p>
@@ -102,7 +102,7 @@ const InvoiceView = () => {
             <div className="font-semibold text-slate-800 space-y-0.5">
               <p className="text-sm font-extrabold text-slate-900">{invoice.ownerName}</p>
               <p className="text-xs">{invoice.ownerEmail}</p>
-              <p className="text-xs text-slate-450 font-normal">Coimbatore, Tamil Nadu, India</p>
+              <p className="text-xs text-slate-500 font-normal">Coimbatore, Tamil Nadu, India</p>
             </div>
           </div>
 
@@ -111,7 +111,7 @@ const InvoiceView = () => {
             <div className="font-semibold text-slate-800 space-y-0.5">
               <p className="text-sm font-extrabold text-slate-900">{invoice.renterName}</p>
               <p className="text-xs">{invoice.renterEmail}</p>
-              <p className="text-xs text-slate-450 font-normal">Coimbatore, Tamil Nadu, India</p>
+              <p className="text-xs text-slate-500 font-normal">Coimbatore, Tamil Nadu, India</p>
             </div>
           </div>
         </div>
@@ -131,7 +131,7 @@ const InvoiceView = () => {
                 <td className="px-6 py-4">
                   <div>
                     <p className="text-slate-900 font-bold">{invoice.equipmentTitle}</p>
-                    <p className="text-[11px] text-slate-450 font-normal mt-0.5">Peer-to-peer technology rental booking</p>
+                    <p className="text-[11px] text-slate-500 font-normal mt-0.5">Peer-to-peer technology rental booking</p>
                   </div>
                 </td>
                 <td className="px-6 py-4 text-right text-slate-800 font-bold">
@@ -147,14 +147,14 @@ const InvoiceView = () => {
 
         {/* Summary Totals */}
         <div className="flex justify-end pt-4">
-          <div className="w-full sm:w-64 space-y-2 text-xs font-semibold text-slate-505">
+          <div className="w-full sm:w-64 space-y-2 text-xs font-semibold text-slate-500">
             <div className="flex justify-between">
               <span>Rental Charge subtotal</span>
               <span className="text-slate-800 font-bold">₹{invoice.rentalAmount.toLocaleString('en-IN')}</span>
             </div>
 
             <div className="flex justify-between items-center bg-emerald-50/50 p-2 rounded border border-emerald-100/50">
-              <span className="text-emerald-805 font-bold flex items-center gap-1">
+              <span className="text-emerald-800 font-bold flex items-center gap-1">
                 Refundable Deposit <Shield className="h-3 w-3 text-emerald-600" />
               </span>
               <span className="text-slate-800 font-bold">₹{invoice.securityDeposit.toLocaleString('en-IN')}</span>

@@ -30,16 +30,19 @@ public class EquipmentService {
     private final UserRepository userRepository;
     private final EquipmentMapper equipmentMapper;
     private final com.renttech.modules.equipment.repository.EquipmentImageRepository equipmentImageRepository;
+    private final com.renttech.modules.booking.repository.BookingRepository bookingRepository;
     private final StorageService storageService;
 
     public EquipmentService(EquipmentRepository equipmentRepository, UserRepository userRepository,
                             EquipmentMapper equipmentMapper,
                             com.renttech.modules.equipment.repository.EquipmentImageRepository equipmentImageRepository,
+                            com.renttech.modules.booking.repository.BookingRepository bookingRepository,
                             StorageService storageService) {
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
         this.equipmentMapper = equipmentMapper;
         this.equipmentImageRepository = equipmentImageRepository;
+        this.bookingRepository = bookingRepository;
         this.storageService = storageService;
     }
 
@@ -110,14 +113,26 @@ public class EquipmentService {
             throw new UnauthorizedEquipmentAccessException("You do not have permission to delete this equipment listing");
         }
 
-        // Delete all images from Cloudinary and clear DB records to prevent orphans
+        boolean hasActiveBookings = bookingRepository.existsByEquipmentIdAndBookingStatusIn(
+                id,
+                List.of(
+                        com.renttech.modules.booking.entity.BookingStatus.ACCEPTED,
+                        com.renttech.modules.booking.entity.BookingStatus.PAYMENT_PENDING,
+                        com.renttech.modules.booking.entity.BookingStatus.CONFIRMED
+                )
+        );
+        if (hasActiveBookings) {
+            throw new InvalidBookingException("Cannot delete equipment while there are accepted or confirmed active bookings.");
+        }
+
+        // Delete all images from storage and clear DB records to prevent orphans
         List<com.renttech.modules.equipment.entity.EquipmentImage> images = equipmentImageRepository.findByEquipmentId(id);
         for (com.renttech.modules.equipment.entity.EquipmentImage image : images) {
             try {
-                storageService.deleteFile(image.getFilePath());
+                storageService.deleteFile(image.getFilePath() + ";" + image.getFileName());
                 equipmentImageRepository.delete(image);
             } catch (Exception e) {
-                logger.error("Failed to delete Cloudinary asset '{}' for deleted equipment: {}", image.getFilePath(), e.getMessage());
+                logger.error("Failed to delete storage asset '{}' for deleted equipment: {}", image.getFilePath(), e.getMessage());
             }
         }
 

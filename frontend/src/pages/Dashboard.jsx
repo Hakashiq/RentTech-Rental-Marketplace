@@ -91,10 +91,10 @@ const Dashboard = () => {
           
           {/* User profile average rating and review count */}
           <div className="flex items-center space-x-2 pt-1">
-            <span className="text-xs text-slate-450 font-bold uppercase tracking-wide">Your Reputation:</span>
+            <span className="text-xs text-slate-500 font-bold uppercase tracking-wide">Your Reputation:</span>
             <StarRating rating={Math.round(user.averageRating)} starSize={14} />
             <span className="text-xs font-extrabold text-slate-800">{user.averageRating.toFixed(1)}</span>
-            <span className="text-xs text-slate-455">({user.totalReviews} reviews received)</span>
+            <span className="text-xs text-slate-500">({user.totalReviews} reviews received)</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -184,7 +184,15 @@ const Dashboard = () => {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link to="/booking-requests" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">
-                <span>View Payout Requests</span>
+                <span>Incoming Rental Requests</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/chat" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">
+                <span>Messages Inbox</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/payments/my" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">
+                <span>Payment History</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link to="/kyc/status" className="flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors p-2 hover:bg-slate-50 rounded-lg">

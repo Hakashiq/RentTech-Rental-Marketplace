@@ -96,8 +96,25 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const refreshUser = async () => {
+    const storedToken = localStorage.getItem('rt_token');
+    if (!storedToken) return null;
+    try {
+      const response = await client.get('/users/me');
+      if (response.data && response.data.success) {
+        const freshUser = response.data.data;
+        setUser(freshUser);
+        localStorage.setItem('rt_user', JSON.stringify(freshUser));
+        return freshUser;
+      }
+    } catch (error) {
+      console.error('Failed to refresh user profile:', error);
+    }
+    return null;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, setUser }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, setUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

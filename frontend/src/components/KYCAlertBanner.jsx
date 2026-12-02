@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { AlertTriangle, Clock, ShieldAlert } from 'lucide-react';
 
 const KYCAlertBanner = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const location = useLocation();
   const [kycStatus, setKycStatus] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
@@ -25,11 +25,18 @@ const KYCAlertBanner = () => {
           const kyc = response.data.data;
           setKycStatus(kyc.status);
           setRejectionReason(kyc.rejectionReason);
+          if (kyc.status === 'APPROVED' && !user.kycVerified && refreshUser) {
+            refreshUser();
+          }
         } else {
           setKycStatus('NONE');
         }
       } catch (error) {
-        console.error('Failed to load KYC status banner information:', error);
+        if (error.response?.status === 404) {
+          setKycStatus('NONE');
+        } else {
+          console.error('Failed to load KYC status banner information:', error);
+        }
       } finally {
         setLoading(false);
       }

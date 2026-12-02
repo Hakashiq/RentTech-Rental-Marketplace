@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import client from '../api/client';
 import KYCAlertBanner from '../components/KYCAlertBanner';
 import { Camera, Plus, Edit, Trash2, MapPin } from 'lucide-react';
+import { resolveImageUrl } from '../api/imageHelper';
 
 const MyEquipment = () => {
   const [equipmentList, setEquipmentList] = useState([]);
@@ -84,9 +85,9 @@ const MyEquipment = () => {
         </div>
       ) : equipmentList.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-16 text-center shadow-stitch-sm animate-fade-in">
-          <Camera className="h-12 w-12 text-slate-350 mx-auto mb-4" />
+          <Camera className="h-12 w-12 text-slate-300 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-slate-800 mb-1">No listings created yet</h3>
-          <p className="text-slate-450 max-w-sm mx-auto text-sm mb-6">
+          <p className="text-slate-500 max-w-sm mx-auto text-sm mb-6">
             Share your camera gear, lenses, lighting packages, or drones to start earning rental income.
           </p>
           <Link
@@ -113,7 +114,7 @@ const MyEquipment = () => {
               <tbody className="divide-y divide-slate-200/60 text-sm text-slate-700 font-semibold">
                 {equipmentList.map((eq) => {
                   const hasImages = eq.imageUrls && eq.imageUrls.length > 0;
-                  const thumbUrl = hasImages ? `http://localhost:8080${eq.imageUrls[0]}` : null;
+                  const thumbUrl = hasImages ? resolveImageUrl(eq.imageUrls[0], 200) : null;
                   
                   return (
                     <tr key={eq.id} className="hover:bg-slate-50/40 transition-colors">

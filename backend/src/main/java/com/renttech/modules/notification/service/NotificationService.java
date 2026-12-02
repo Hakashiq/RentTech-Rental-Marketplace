@@ -105,8 +105,8 @@ public class NotificationService {
                         .ifPresent(userEmailService::sendBookingRejected);
                 break;
             case BOOKING_CANCELLED:
-                bookingRepository.findByRenterIdOrderByCreatedAtDesc(recipient.getId()).stream().findFirst()
-                        .ifPresent(b -> userEmailService.sendBookingCancelled(b, recipient));
+                bookingRepository.findByOwnerIdOrderByCreatedAtDesc(recipient.getId()).stream().findFirst()
+                        .ifPresent(b -> userEmailService.sendBookingCancelled(b, b.getRenter()));
                 break;
             case KYC_APPROVED:
                 userEmailService.sendKYCApproved(recipient);

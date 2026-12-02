@@ -211,7 +211,7 @@ public class AdminUserService {
                     summary.endDate = b.getEndDate();
                     summary.bookingStatus = b.getBookingStatus().name();
                     
-                    Payment payment = paymentRepository.findByBookingId(b.getId()).orElse(null);
+                    Payment payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(b.getId()).orElse(null);
                     summary.paymentStatus = (payment != null) ? payment.getPaymentStatus().name() : "UNPAID";
                     return summary;
                 }).collect(Collectors.toList());

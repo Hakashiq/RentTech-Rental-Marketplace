@@ -72,29 +72,39 @@ public class PaymentService {
             throw new InvalidBookingException("Only accepted booking requests can be paid");
         }
 
-        // Verification 3: Check if there is already a SUCCESS payment for this booking
-        paymentRepository.findByBookingId(booking.getId()).ifPresent(p -> {
-            if (p.getPaymentStatus() == PaymentStatus.SUCCESS || p.getPaymentStatus() == PaymentStatus.REFUNDED) {
-                throw new InvalidBookingException("This booking has already been paid successfully");
-            }
-        });
+        // Verification 3: Check existing payment record for this booking
+        Payment existingPayment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(booking.getId()).orElse(null);
+        if (existingPayment != null &&
+                (existingPayment.getPaymentStatus() == PaymentStatus.SUCCESS || existingPayment.getPaymentStatus() == PaymentStatus.REFUNDED)) {
+            throw new InvalidBookingException("This booking has already been paid successfully");
+        }
 
         // Generate Transaction Ref and Invoice Number
         String dateStr = LocalDate.now().toString().replace("-", "");
         String txRef = "RTX-" + dateStr + "-" + String.format("%06d", (int) (Math.random() * 1000000));
         String invNum = "INV-" + dateStr + "-" + String.format("%06d", (int) (Math.random() * 1000000));
 
-        // Create Payment record
-        Payment payment = new Payment(
-                booking,
-                booking.getRenter(),
-                booking.getTotalPrice(),
-                booking.getEquipment().getSecurityDeposit(),
-                PaymentStatus.PENDING,
-                request.getPaymentMethod(),
-                txRef,
-                invNum
-        );
+        // Reuse existing FAILED/PENDING payment row so each booking has at most one Payment row
+        Payment payment;
+        if (existingPayment != null) {
+            payment = existingPayment;
+            payment.setAmount(booking.getTotalPrice());
+            payment.setSecurityDeposit(booking.getEquipment().getSecurityDeposit());
+            payment.setPaymentStatus(PaymentStatus.PENDING);
+            payment.setPaymentMethod(request.getPaymentMethod());
+            payment.setTransactionReference(txRef);
+        } else {
+            payment = new Payment(
+                    booking,
+                    booking.getRenter(),
+                    booking.getTotalPrice(),
+                    booking.getEquipment().getSecurityDeposit(),
+                    PaymentStatus.PENDING,
+                    request.getPaymentMethod(),
+                    txRef,
+                    invNum
+            );
+        }
 
         // Transition booking to PAYMENT_PENDING
         booking.setBookingStatus(BookingStatus.PAYMENT_PENDING);
@@ -246,9 +256,12 @@ public class PaymentService {
             throw new InvalidBookingException("Security deposits can only be refunded after the booking status is COMPLETED. Current booking status is: " + booking.getBookingStatus());
         }
 
-        // Verification 3: Check if already refunded
+        // Verification 3: Check if already refunded or not paid
         if (payment.getPaymentStatus() == PaymentStatus.REFUNDED) {
             throw new InvalidBookingException("Security deposit for this transaction has already been refunded");
+        }
+        if (payment.getPaymentStatus() != PaymentStatus.SUCCESS) {
+            throw new InvalidBookingException("Only successful payment transactions can have their security deposit refunded");
         }
 
         payment.setPaymentStatus(PaymentStatus.REFUNDED);
@@ -277,7 +290,7 @@ public class PaymentService {
             throw new AccessDeniedException("You are not authorized to view the invoice for this booking");
         }
 
-        Payment payment = paymentRepository.findByBookingId(bookingId)
+        Payment payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("No payment transaction found for booking ID: " + bookingId));
 
         // Verification 2: Payment must be SUCCESS or REFUNDED (paid)

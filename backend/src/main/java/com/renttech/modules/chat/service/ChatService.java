@@ -112,6 +112,10 @@ public class ChatService {
         User reader = userRepository.findByEmail(readerEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + readerEmail));
 
+        if (!conversation.getOwner().getId().equals(reader.getId()) && !conversation.getRenter().getId().equals(reader.getId())) {
+            throw new AccessDeniedException("You do not have permission to access this conversation");
+        }
+
         List<Message> unread = messageRepository.findByConversationIdAndIsReadFalse(conversationId);
         LocalDateTime now = LocalDateTime.now();
         for (Message msg : unread) {

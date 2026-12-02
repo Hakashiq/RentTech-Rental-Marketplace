@@ -61,7 +61,7 @@ public class EquipmentMapper {
         List<String> imageUrls = equipmentImageRepository.findByEquipmentId(entity.getId()).stream()
                 .map(img -> {
                     String path = img.getFilePath();
-                    if (path != null && !path.startsWith("/")) {
+                    if (path != null && !path.startsWith("http://") && !path.startsWith("https://") && !path.startsWith("/")) {
                         return "/" + path;
                     }
                     return path;

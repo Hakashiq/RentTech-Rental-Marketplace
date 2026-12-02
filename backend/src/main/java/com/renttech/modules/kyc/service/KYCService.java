@@ -398,8 +398,11 @@ public class KYCService {
             if (storageService instanceof CloudinaryStorageService) {
                 return ((CloudinaryStorageService) storageService).downloadSecureResource(publicId);
             } else {
-                // Fallback for local files if Cloudinary is not used during mock tests
+                // Fallback for local files when running without Cloudinary
                 java.nio.file.Path filePath = java.nio.file.Paths.get("secure-storage", "kyc", publicId);
+                if (!java.nio.file.Files.exists(filePath) && java.nio.file.Files.exists(java.nio.file.Paths.get("backend"))) {
+                    filePath = java.nio.file.Paths.get("backend", "secure-storage", "kyc", publicId);
+                }
                 return new org.springframework.core.io.UrlResource(filePath.toUri());
             }
         } catch (IOException e) {

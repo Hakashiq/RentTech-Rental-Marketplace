@@ -36,7 +36,7 @@ const KYCModal = ({ isOpen, onClose }) => {
           </div>
 
           <div className="p-6">
-            <p className="text-slate-505 text-sm leading-relaxed">
+            <p className="text-slate-500 text-sm leading-relaxed">
               Identity verification is required before you can rent or list equipment. Complete your KYC verification to unlock marketplace features.
             </p>
           </div>

@@ -18,7 +18,13 @@ public class WebConfig implements WebMvcConfigurer {
             uploadUri += "/";
         }
 
+        Path backendUploadDir = Paths.get("backend", "uploads");
+        String backendUploadUri = backendUploadDir.toUri().toString();
+        if (!backendUploadUri.endsWith("/")) {
+            backendUploadUri += "/";
+        }
+
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations(uploadUri);
+                .addResourceLocations(uploadUri, backendUploadUri);
     }
 }
